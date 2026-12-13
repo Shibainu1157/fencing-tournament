@@ -83,7 +83,7 @@ bo.forEach(([a,b])=>{const v=S.ps[p+':'+a+'-'+b];if(!has(v))return;const x=+v[0]
 rows.forEach(r=>{r.ind=r.TS-r.TR;r.ratio=r.M?r.V/r.M:0});return{rows,done,total:bo.length}}
 function ranking(){let rows=[];S.pools.forEach((_,p)=>rows.push(...poolStats(p).rows));rows.sort(cmp);rows.forEach((r,i)=>r.rank=i+1);return rows}
 function go(i){S.tab=i;save();render()}
-function render(){document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===S.tab?'on':'');$('#c').innerHTML='<div class="printbar"><button onclick="printCurrent()">Print this page</button><button onclick="printAll()">Print tournament report</button></div>'+[t0,t1,t2,t3,t4][S.tab]()}
+function render(){document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===S.tab?'on':'');$('#c').innerHTML='<div class="printbar"><label>Paper: <select id="printOrientation"><option value="portrait">A4 portrait</option><option value="landscape">A4 landscape</option></select></label><button onclick="previewCurrent()">Preview / print this page</button><button onclick="previewAll()">Preview / print tournament report</button></div>'+[t0,t1,t2,t3,t4][S.tab]();$('#printOrientation').value=S.tab===2?'landscape':'portrait'}
 /* 1 Roster */
 function t0(){return`<section><label>Tournament name <input value="${esc(S.title)}" onchange="S.title=this.value;save()" style="width:70%"></label></section>
 <section><p style="margin-top:0">Players are listed in ranking (seed) order, top to bottom. Club is optional.</p>
@@ -156,31 +156,69 @@ function bkOut(){$('#bk').value=JSON.stringify(S);$('#bk').select();$('#bm').tex
 function bkIn(){try{const o=JSON.parse($('#bk').value);if(!o||!Array.isArray(o.players)||!Array.isArray(o.pools))throw 0;S=Object.assign(fresh(),o);norm();S.tab=4;save();$('#bm').textContent='Imported: '+S.players.length+' players'}catch(e){$('#bm').textContent='Could not import. Check the backup text.'}}
 function wipe(b){if(b.dataset.s){S=fresh();save();render()}else{b.dataset.s=1;b.textContent='Press again to delete all data'}}
 
-function printDocument(content,title){
+function printOrientation(defaultValue){
+  const el=$('#printOrientation');
+  return el?el.value:(defaultValue||'portrait');
+}
+function printDocument(content,title,orientation){
   const w=window.open('','_blank');
-  if(!w){alert('Please allow pop-ups to print.');return}
+  if(!w){alert('Please allow pop-ups to preview and print.');return}
   const styles=[...document.querySelectorAll('style')].map(s=>s.innerHTML).join('\n');
+  const eventTime=new Date().toLocaleString('ja-JP');
+  const printCss=`
+    @page{size:A4 ${orientation};margin:22mm 12mm 18mm}
+    body{padding:0!important;background:#fff!important;color:#000!important}
+    .preview-tools{position:sticky;top:0;z-index:10;background:#f3f4f6;border-bottom:1px solid #bbb;padding:10px;display:flex;gap:8px;justify-content:center}
+    .preview-tools button{padding:8px 16px}
+    .print-head{display:none}
+    .print-foot{display:none}
+    @media print{
+      .preview-tools{display:none!important}
+      .print-head{display:block;position:fixed;top:-15mm;left:0;right:0;border-bottom:1px solid #777;padding-bottom:2mm;font-size:9pt;font-weight:600}
+      .print-head .print-date{float:right;font-weight:400}
+      .print-foot{display:block;position:fixed;bottom:-12mm;left:0;right:0;text-align:center;font-size:9pt;color:#333}
+      .print-foot:after{content:'Page ' counter(page)}
+      main{max-width:none!important;margin:0!important;padding:0!important}
+      section{break-inside:avoid-page!important;page-break-inside:avoid!important}
+      .tw{overflow:visible!important}
+      table{break-inside:auto!important}
+      tr,thead{break-inside:avoid!important;page-break-inside:avoid!important}
+      h2,h3,h4{break-after:avoid-page!important;page-break-after:avoid!important}
+      .br{overflow:visible!important;flex-wrap:nowrap!important;break-inside:avoid-page}
+    }
+    @media screen{
+      .print-head{display:block;position:static;border-bottom:1px solid #777;margin-bottom:16px;padding-bottom:8px;font-weight:600}
+      .print-head .print-date{float:right;font-weight:400}
+      body{padding:18px!important;background:#e5e7eb!important}
+      .preview-sheet{max-width:1100px;margin:0 auto;background:white;color:#111;padding:24px;box-shadow:0 2px 12px #0002;min-height:70vh}
+      .preview-sheet section{background:#fff!important;color:#111!important;border:1px solid #bbb!important;border-radius:0!important}
+      .preview-sheet .mc{background:#fff!important;color:#111!important}
+    }
+  `;
   w.document.open();
-  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+styles+
-    '\nbody{padding:12px} .printbar{display:none!important} button{display:none!important}</style></head><body>'+
-    '<h1>'+esc(title)+'</h1>'+content+'</body></html>');
+  w.document.write('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'+styles+'\n'+printCss+'</style></head><body>'+
+    '<div class="preview-tools"><strong>印刷プレビュー</strong><button onclick="window.print()">印刷する</button><button onclick="window.close()">閉じる</button></div>'+
+    '<div class="preview-sheet"><div class="print-head">'+esc(S.title||'Fencing Tournament')+'<span class="print-date">印刷日時：'+esc(eventTime)+'</span></div>'+content+
+    '<div class="print-foot"></div></div></body></html>');
   w.document.close();
   w.focus();
-  setTimeout(()=>{w.print();},350);
 }
-function printCurrent(){
+function previewCurrent(){
   const title=S.title||'Fencing Tournament';
-  printDocument($('#c').innerHTML.replace(/<div class="printbar">[\s\S]*?<\/div>/,''),
-    title+' - '+['Roster','Pools','Bracket','Final Results','Backup'][S.tab]);
+  const content=$('#c').innerHTML.replace(/<div class="printbar">[\s\S]*?<\/div>/,'');
+  const suggested=S.tab===2?'landscape':'portrait';
+  printDocument(content,title+' - '+['Roster','Pools','Bracket','Final Results','Backup'][S.tab],printOrientation(suggested));
 }
-function printAll(){
+function previewAll(){
   const title=S.title||'Fencing Tournament';
   const content='<section><h2>Roster</h2>'+t0()+'</section>'+
     '<h2>Pool bouts and standings</h2>'+t1()+
     '<h2>Direct elimination bracket</h2>'+t2()+
     '<h2>Final results</h2>'+t3();
-  printDocument(content,title+' - Tournament Report');
+  printDocument(content,title+' - Tournament Report','landscape');
 }
+function printCurrent(){previewCurrent()}
+function printAll(){previewAll()}
 save();render();
 </script>
 </body></html>
