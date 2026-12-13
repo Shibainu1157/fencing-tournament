@@ -42,7 +42,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 header{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 4px #0000000d}
 nav{position:sticky;top:49px;z-index:19;background:var(--bg);scrollbar-width:thin}nav button{min-height:40px;font-weight:600}nav button.on{box-shadow:0 2px 7px #1f6feb35}
 main{max-width:1280px;padding:18px clamp(10px,2vw,24px)}section{border:1px solid var(--bd);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #00000008}
-main button{min-height:38px;font-weight:600}input,select,textarea{min-height:36px}table{width:100%;font-variant-numeric:tabular-nums}th{position:sticky;top:94px;background:var(--card);z-index:1;font-weight:700}td,th{padding:7px 9px}
+main button{min-height:38px;font-weight:600}input,select,textarea{min-height:36px}table{width:100%;font-variant-numeric:tabular-nums}th{position:sticky;top:94px;background:var(--card);z-index:1;font-weight:700}
+.roster-table th{position:static;top:auto;z-index:auto;background:var(--card)}td,th{padding:7px 9px}
 .b{gap:10px;margin:7px 0}.b input{min-width:54px;min-height:40px;font-size:16px;font-weight:700}
 .printbar{align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;position:sticky;top:96px;z-index:10}.printbar label{display:flex;align-items:center;gap:8px;font-weight:600}
 .bracket-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px}.bracket-toolbar .hint{color:var(--mut);font-size:12px;margin-right:auto}.bracket-toolbar button{min-width:40px;padding:6px 10px}
@@ -116,7 +117,7 @@ function go(i){S.tab=i;save();render()}
 function render(){document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===S.tab?'on':'');$('#c').innerHTML=categoryHeader()+'<div class="printbar"><label>用紙：<select id="printOrientation"><option value="portrait">A4 縦</option><option value="landscape">A4 横</option></select></label><button onclick="previewCurrent()">この画面をプレビュー・印刷</button><button onclick="previewAll()">このカテゴリーをまとめて印刷</button></div>'+[t0,t1,t2,t3,t4][S.tab]();$('#printOrientation').value=S.tab===2?'landscape':'portrait'}
 /* 1 選手登録 */
 function t0(){return`<section><h3 style="margin-top:0">${esc(activeCategory().name)}｜選手登録</h3><p style="margin-top:0">選手を登録し、必要に応じて所属クラブを入力します。上から順にシード順として扱います。</p>
-<div class="tw"><table><tr><th>#<th>選手名<th>所属<th></tr>${S.roster.map((p,i)=>`<tr><td>${i+1}<td><input value="${esc(p.name)}" oninput="rs(${i},'name',this.value)" placeholder="選手名"><td><input value="${esc(p.club)}" oninput="rs(${i},'club',this.value)" placeholder="所属"><td><button onclick="mv(${i},-1)">↑</button> <button onclick="mv(${i},1)">↓</button> <button onclick="dl(${i})">削除</button></tr>`).join('')}</table></div>
+<div class="tw"><table class="roster-table"><tr><th>#<th>選手名<th>所属<th></tr>${S.roster.map((p,i)=>`<tr><td>${i+1}<td><input value="${esc(p.name)}" oninput="rs(${i},'name',this.value)" placeholder="選手名"><td><input value="${esc(p.club)}" oninput="rs(${i},'club',this.value)" placeholder="所属"><td><button onclick="mv(${i},-1)">↑</button> <button onclick="mv(${i},1)">↓</button> <button onclick="dl(${i})">削除</button></tr>`).join('')}</table></div>
 <p><button onclick="ad()">選手を追加</button> <button onclick="applyR()">選手登録を確定</button> <span id="rm" class="mut">登録済み：${S.players.length}名</span></p>
 <details><summary>複数選手をまとめて登録（1行に「選手名,所属」）</summary><textarea id="tx" rows="6" placeholder="Alice Smith,所属 A&#10;Bob Jones,所属 B"></textarea><p><button onclick="imp()">貼り付けた選手を追加</button></p></details>
 <small>選手登録の内容を変更して確定すると、プール分けとすべてのスコアがリセットされます。登録内容に変更がなければリセットされません。</small></section>`}
