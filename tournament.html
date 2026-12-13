@@ -33,6 +33,28 @@ table{border-collapse:collapse;font-size:13px;margin:8px 0 2px}td,th{border-bott
 .mc .r{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0}
 .mc .r.w{font-weight:700;color:var(--ok)}
 textarea.bk{height:150px;font-size:12px}
+
+/* Print layout */
+.printbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media print{
+  @page{size:auto;margin:12mm}
+  body{background:#fff!important;color:#000!important;font-size:10pt}
+  header,nav,.printbar,button{display:none!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  section{background:#fff!important;border:1px solid #bbb;border-radius:0;margin:0 0 8mm;padding:4mm;break-inside:avoid}
+  .tw,.br{overflow:visible!important}
+  .br{display:flex!important;gap:5mm;align-items:stretch;flex-wrap:nowrap}
+  .col{min-width:38mm;break-inside:avoid}
+  .mc{background:#fff!important;border:1px solid #777!important;color:#000!important;break-inside:avoid}
+  .mc .r.w{color:#000!important;font-weight:700}
+  table{width:auto;max-width:100%;font-size:9pt;break-inside:auto}
+  tr{break-inside:avoid}
+  th,td{border-color:#999!important;color:#000!important}
+  input{background:transparent!important;color:#000!important;border:0!important;padding:0!important;min-width:8mm}
+  input[type=number]{width:10mm!important}
+  small,.mut,.m{color:#333!important}
+  h3,h4{break-after:avoid}
+}
 </style></head>
 <body>
 <header><h1>Fencing Tournament Manager</h1><a href="./" style="color:var(--ac);font-size:13px">← Top page</a><span id="st"></span></header>
@@ -60,7 +82,7 @@ bo.forEach(([a,b])=>{const v=S.ps[p+':'+a+'-'+b];if(!has(v))return;const x=+v[0]
 rows.forEach(r=>{r.ind=r.TS-r.TR;r.ratio=r.M?r.V/r.M:0});return{rows,done,total:bo.length}}
 function ranking(){let rows=[];S.pools.forEach((_,p)=>rows.push(...poolStats(p).rows));rows.sort(cmp);rows.forEach((r,i)=>r.rank=i+1);return rows}
 function go(i){S.tab=i;save();render()}
-function render(){document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===S.tab?'on':'');$('#c').innerHTML=[t0,t1,t2,t3,t4][S.tab]()}
+function render(){document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===S.tab?'on':'');$('#c').innerHTML='<div class="printbar"><button onclick="printCurrent()">Print this page</button><button onclick="printAll()">Print tournament report</button></div>'+[t0,t1,t2,t3,t4][S.tab]()}
 /* 1 Roster */
 function t0(){return`<section><label>Tournament name <input value="${esc(S.title)}" onchange="S.title=this.value;save()" style="width:70%"></label></section>
 <section><p style="margin-top:0">Players are listed in ranking (seed) order, top to bottom. Club is optional.</p>
@@ -132,6 +154,32 @@ function t4(){return`<section><p style="margin-top:0">Your entries are saved aut
 function bkOut(){$('#bk').value=JSON.stringify(S);$('#bk').select();$('#bm').textContent='Exported. Select all and copy it.'}
 function bkIn(){try{const o=JSON.parse($('#bk').value);if(!o||!Array.isArray(o.players)||!Array.isArray(o.pools))throw 0;S=Object.assign(fresh(),o);norm();S.tab=4;save();$('#bm').textContent='Imported: '+S.players.length+' players'}catch(e){$('#bm').textContent='Could not import. Check the backup text.'}}
 function wipe(b){if(b.dataset.s){S=fresh();save();render()}else{b.dataset.s=1;b.textContent='Press again to delete all data'}}
+
+function printDocument(content,title){
+  const w=window.open('','_blank');
+  if(!w){alert('Please allow pop-ups to print.');return}
+  const styles=[...document.querySelectorAll('style')].map(s=>s.innerHTML).join('\n');
+  w.document.open();
+  w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+styles+
+    '\nbody{padding:12px} .printbar{display:none!important} button{display:none!important}</style></head><body>'+
+    '<h1>'+esc(title)+'</h1>'+content+'</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(()=>{w.print();},350);
+}
+function printCurrent(){
+  const title=S.title||'Fencing Tournament';
+  printDocument($('#c').innerHTML.replace(/<div class="printbar">[\s\S]*?<\/div>/,''),
+    title+' - '+['Roster','Pools','Bracket','Final Results','Backup'][S.tab]);
+}
+function printAll(){
+  const title=S.title||'Fencing Tournament';
+  const content='<section><h2>Roster</h2>'+t0()+'</section>'+
+    '<h2>Pool bouts and standings</h2>'+t1()+
+    '<h2>Direct elimination bracket</h2>'+t2()+
+    '<h2>Final results</h2>'+t3();
+  printDocument(content,title+' - Tournament Report');
+}
 save();render();
 </script>
 </body></html>
