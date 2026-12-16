@@ -1,11 +1,26 @@
 <!doctype html>
-<html lang="ja"><head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>フェンシング大会運営 / Fencing Tournament Manager</title>
+<title>Fencing Tournament Manager</title>
 <meta name="description" content="フェンシングの試合表作成ツール。選手登録、予選プール、決勝トーナメント、最終順位、印刷に対応。入力はブラウザに自動保存されます。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🤺%3C/text%3E%3C/svg%3E">
-<style id="pgst">@page{size:A4 portrait;margin:10mm}</style>
+<style id="pgst">@page{size:A4 portrait;margin:10mm}
+:root{--bg:#f5f7fb;--fg:#172033;--mut:#64748b;--card:#fff;--card2:#fff;--ac:#173b67;--acfg:#fff;--bd:#dce3ed;--ok:#16834a;--warn:#b7791f;--bad:#c53030;--win:#e8f5ee;color-scheme:light}
+body{font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);padding-bottom:30px}
+.top{max-width:1440px;margin:0 auto;padding:18px 28px}.top b{font-size:20px;letter-spacing:-.02em}
+nav{position:sticky;top:0;padding:10px max(24px,calc((100vw - 1384px)/2));gap:7px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+nav button{font-size:13px;min-height:38px;border-radius:8px;padding:0 16px;background:#f5f7fa}
+.wrap{max-width:1440px;padding:24px 28px}
+section{border:1px solid var(--bd);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px rgba(18,38,63,.035)}
+h2{font-size:17px;letter-spacing:-.01em}h3{font-size:14px}
+.btn{border-radius:8px;min-height:40px}.btn.s{border-color:var(--bd);color:var(--fg)}
+input,select,textarea{border-radius:7px;border-color:var(--bd);font-size:14px;min-height:38px}
+.pr{border-radius:8px;padding:10px}.chip{border-radius:8px;min-height:36px}.chip.on{background:var(--ac)}
+.langpick{min-height:36px;padding:4px 10px;width:auto}
+@media(min-width:1100px){.wrap{display:block}.pr{grid-template-columns:2.5em minmax(180px,1.6fr) 40px 40px 40px minmax(140px,1fr) minmax(90px,.5fr) 70px}.pr .cli{grid-column:auto}.pr .pt{grid-column:auto}.pr .abb{grid-column:auto}.top{gap:12px}}
+@media(max-width:700px){.top{padding:10px 12px}.wrap{padding:12px}.top b{font-size:16px}nav{padding:8px;gap:5px}}
+</style>
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--mut:#667085;--card:#f3f4f6;--card2:#fff;--ac:#2563eb;--acfg:#fff;--bd:#d5d9e0;--ok:#15803d;--warn:#b45309;--bad:#d1242f;--win:#e7f6ec;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e9eaed;--mut:#9aa3af;--card:#1d2026;--card2:#14161a;--ac:#5b9bff;--acfg:#0b1220;--bd:#383d46;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--win:#12301c}}
@@ -163,10 +178,11 @@ let H={undo:[],redo:[],last:null,t:0};
 const LIBK='fencing-library-v1';let LIB=[];try{LIB=JSON.parse(localStorage.getItem(LIBK))||[]}catch(e){LIB=[]}
 let LT=null,RL=null;
 function renderLater(){clearTimeout(RL);RL=setTimeout(function f(){const a=document.activeElement,t=a&&a.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'){RL=setTimeout(f,600);return}render()},350)}
-const L=(ja,en)=>G.lang==='en'?en:ja;
+const ZH={ 'Tournament name':'大會名稱','Date':'日期','Category name':'組別名稱','Delete category':'刪除組別','Individual event':'個人賽','Team event':'團體賽','Roster':'選手名單','Players':'選手','Teams':'隊伍','Pools':'分組賽','Bracket':'淘汰賽','Schedule':'賽程','Results':'結果','Export':'匯出','Save':'儲存','Entries':'報名名單','Create pools':'建立分組','Finalize pools':'確認分組賽','Strip':'劍道','Referee':'裁判','Club':'隊伍／學校','Name':'姓名','Add a player':'新增選手','Add a team':'新增隊伍','Apply roster':'套用名單','Sort':'排序','Complete':'已完成','Pending':'未開始','On Strip':'正在比賽','Final standings':'最終排名','Copy for Google Sheets':'複製至 Google 試算表','Download CSV':'下載 CSV','All categories':'所有組別','Current category':'目前組別','Updated results only':'僅匯出更新項目','Export data':'匯出資料','Copy TSV':'複製 TSV','Copied':'已複製','No updated matches':'沒有更新的比賽','Backup':'備份','Restore':'還原','Language':'語言','English':'English','Japanese':'日本語','Traditional Chinese':'繁體中文'};
+const L=(ja,en)=>G.lang==='ja'?ja:G.lang==='zh-TW'?(ZH[en]||en):en;
 function catDefaults(){return{kind:null,roster:[],players:[],poolCount:0,pools:[],ps:{},cut:0,cutN:0,dlock:false,dlockAt:0,seeds:[],bronze:true,third:'bronze',rpMode:'finalist',pst:{},dst:{},fsc:5,nstrip:4,noPool:false,de:{},locked:false,tbo:[],pinfo:{},minfo:{},ts:{}}}
 function newCat(name){return Object.assign(catDefaults(),{id:uid(),name})}
-function fresh(){return{v:2,tid:uid(),date:'',lang:'ja',title:'',tab:0,cur:0,paper:'a4p',z:1,chg:0,lastBackup:0,cats:[newCat('')]}}
+function fresh(){return{v:2,tid:uid(),date:'',lang:'en',title:'',tab:0,cur:0,paper:'a4p',z:1,chg:0,lastBackup:0,cats:[newCat('')]}}
 function loadG(){
  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.cats)&&s.cats.length)return s}catch(e){}
  try{const o=JSON.parse(localStorage.getItem(KEY1));if(o&&Array.isArray(o.players)){const g=fresh();Object.assign(g.cats[0],{roster:o.roster||o.players.map(p=>({name:p.name,club:p.club||''})),players:o.players,poolCount:o.poolCount||0,pools:o.pools||[],ps:o.ps||{},cut:o.cut||0,seeds:o.seeds||[],bronze:o.bronze!==false,de:o.de||{}});g.title=o.title||'';return g}}catch(e){}
@@ -324,13 +340,13 @@ function placements(D){const c=C(),P={},nr=D.nr,useBz=c.third==='bronze'&&nr>=2,
  const done=!!fin&&fin.w!==undefined&&(!D.bm||D.bm.w!==undefined)&&rpDone;return{P,done}}
 
 /* ---------- ui parts ---------- */
-const TABS=()=>[isT()?L('チーム登録','Teams'):L('選手登録','Roster'),L('プール戦','Pools'),L('トーナメント表','Bracket'),L('進行管理','Schedule'),L('最終順位','Results'),L('保存','Save')];
-function topbar(){return`<div class="top"><b>🤺 ${esc(G.title)||L('フェンシング大会運営','Fencing Tournament')}</b><span id="st"></span><button class="btn sm s noprint" id="undo" onclick="undo()" ${H.undo.length&&!dk()?'':'disabled'} aria-label="undo" title="${L('元に戻す','Undo')}">↶</button><button class="btn sm s noprint" id="redo" onclick="redo()" ${H.redo.length&&!dk()?'':'disabled'} aria-label="redo" title="${L('やり直す','Redo')}">↷</button><button class="btn sm s noprint" onclick="setLang()">${G.lang==='ja'?'English':'日本語'}</button></div>`}
+const TABS=()=>[isT()?L('チーム登録','Teams'):L('選手登録','Roster'),L('プール戦','Pools'),L('トーナメント表','Bracket'),L('進行管理','Schedule'),L('最終順位','Results'),L('出力','Export'),L('保存','Save')];
+function topbar(){return`<div class="top"><b>🤺 ${esc(G.title)||L('フェンシング大会運営','Fencing Tournament')}</b><span id="st"></span><button class="btn sm s noprint" id="undo" onclick="undo()" ${H.undo.length&&!dk()?'':'disabled'} aria-label="undo" title="${L('元に戻す','Undo')}">↶</button><button class="btn sm s noprint" id="redo" onclick="redo()" ${H.redo.length&&!dk()?'':'disabled'} aria-label="redo" title="${L('やり直す','Redo')}">↷</button><select class="noprint langpick" aria-label="Language" onchange="setLang(this.value)"><option value="en" ${G.lang==='en'?'selected':''}>English</option><option value="ja" ${G.lang==='ja'?'selected':''}>日本語</option><option value="zh-TW" ${G.lang==='zh-TW'?'selected':''}>繁體中文</option></select></div>`}
 function render(){clearTimeout(RL);if(BM){boardPage();return}document.documentElement.lang=G.lang;const c0=C();
  if(c0.kind==null&&(c0.roster.length||c0.players.length||c0.pools.length))c0.kind='ind';
  if(c0.kind==null){$('#app').innerHTML=topbar()+`<main class="wrap">${catBar()}${chooser()}</main>`;save();return}
  $('#app').innerHTML=topbar()+backupBanner()+`<nav>${TABS().map((t,i)=>`<button class="${i===G.tab?'on':''}" onclick="setTab(${i})">${i+1} ${t}</button>`).join('')}</nav>${hintBar()}
-<main class="wrap">${catBar()}${[t0,t1,t2,tS,t3,t4][G.tab]()}</main>`;
+<main class="wrap">${catBar()}${[t0,t1,t2,tS,t3,tExport,t4][G.tab]()}</main>`;
  save()}
 function chooser(){return`<section><h2>${L('種目を選んでください','Choose the event type')}</h2><p class="mut">${L('個人戦と団体戦は混ざらないよう、別々のカテゴリーとして管理します。選んだ種目はあとから変更できません(もう一方の種目は「＋ 個人戦」「＋ 団体戦」から別のカテゴリーとして作れます)。','Individual and team events are kept in separate categories so they never mix. The type cannot be changed later (add another category for the other type).')}</p><div class="grid2"><button class="kind" onclick="setKind('ind')"><b>👤 ${L('個人戦','Individual')}</b><small>${L('選手を登録 → 予選プール → 決勝トーナメント(敗者復活戦も選べます)','Players → pools → direct elimination (repechage available)')}</small></button><button class="kind" onclick="setKind('team')"><b>👥 ${L('団体戦','Team')}</b><small>${L('チームを登録(3人+補欠) → 直接トーナメント(プール戦も可)。9リレーの記録表つき','Teams (3 + reserve) → bracket (pools optional) with a 9-relay sheet')}</small></button></div></section><section><details><summary><b>${L('バックアップから復元する','Restore from a backup')}</b></summary><p class="mut"><small>${L('「保存」タブで書き出したバックアップを貼り付けて、読み込みます。','Paste a backup exported from the Save tab, then import it.')}</small></p><textarea id="bk" rows="5"></textarea><p><button class="btn s" onclick="bkIn()">${L('下の内容を読み込む','Import from the box below')}</button></p><p id="bm" class="mut"></p></details></section>`}
 function backupBanner(){if(SF)return`<div class="warn noprint" style="margin:0;border-radius:0;border-color:var(--bad)"><b>${L('ブラウザに保存できていません。','Cannot save in the browser.')}</b> ${L('保存領域がいっぱいか、プライベートモードの可能性があります。今すぐファイルに保存してください。','Storage may be full or in private mode. Save a backup file now.')} <button class="btn sm" onclick="bkNow()">${L('今すぐ保存','Save now')}</button></div>`;const due=(G.chg||0)>=15&&Date.now()-(G.lastBackup||0)>15*60000;
@@ -351,7 +367,7 @@ function updHint(){const e=document.querySelector('.hint'),h=hintBar();if(e)e.ou
 function hintBar(){const h=nextHint();if(!h)return'';return`<div class="hint noprint"><span>👉 ${h.t}</span>${h.tab!==G.tab?`<button class="btn sm" onclick="setTab(${h.tab})">${h.b}</button>`:''}</div>`}
 function setKind(k){const c=C();c.kind=k;if(k==='team')c.noPool=true;G.tab=0;render()}
 function setTab(i){G.tab=i;render();window.scrollTo(0,0)}
-function setLang(){G.lang=G.lang==='ja'?'en':'ja';render()}
+function setLang(v){G.lang=v||'en';render()}
 function catBar(){return`<div class="chips noprint">${G.cats.map((c,i)=>`<button class="chip ${i===G.cur?'on':''}" onclick="selCat(${i})">${c.kind==='team'?'👥 ':c.kind==='ind'?'👤 ':''}${esc(catName(c,i))}</button>`).join('')}<button class="chip" onclick="addCat('ind')">＋ ${L('個人戦','Individual')}</button><button class="chip" onclick="addCat('team')">＋ ${L('団体戦','Team')}</button></div>`}
 function selCat(i){G.cur=i;render()}
 function addCat(k){k=k||'ind';const cur=C();if(cur.kind==null&&!(cur.roster.length||cur.players.length||cur.pools.length)){cur.kind=k;if(k==='team')cur.noPool=true;G.tab=0;render();return}
@@ -733,7 +749,7 @@ async function snapRender(){const el=$('#snaplist');if(!el)return;
   el.innerHTML=l.length?l.slice(0,20).map(x=>`<div class="tl"><b>${esc(lab(x))}</b> <small>${t(x.at)}</small><br><small>${esc(x.title||L('(名前なし)','(untitled)'))} · ${L('参加 '+x.n,x.n+' entries')} · ${Math.max(1,Math.round(x.size/1024))}KB</small><div class="row" style="margin:6px 0 0"><button class="btn sm" onclick="snapRestore('${x.id}')">${L('この時点に戻す','Restore')}</button><button class="btn sm d" onclick="snapRemove('${x.id}',this)">${L('削除','Delete')}</button></div></div>`).join(''):`<p class="mut">${L('まだ記録がありません。','No records yet.')}</p>`;
   const st=$('#snapst');if(st&&navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate(),pers=navigator.storage.persisted?await navigator.storage.persisted():false;st.textContent=L('保存領域: ','Storage: ')+(e.usage/1048576).toFixed(1)+' MB / '+(e.quota/1048576).toFixed(0)+' MB · '+(pers?L('消えないように保護されています','protected from eviction'):L('ブラウザの判断で消える場合があります','may be cleared by the browser'))}}
  catch(e){el.innerHTML=`<div class="warn">${L('この端末では自動バックアップを保存できません(プライベートモードなど)。「ファイルに保存」を使ってください。','Automatic backups are unavailable here (e.g. private mode). Use “Save to file”.')}</div>`}}
-async function snapRestore(id){try{const r=await snapGet(id);if(!r)throw 0;const{g}=parseBackup(r.data);await snapPut('pre','restore');const lang=G.lang;G=g;G.lang=lang;resetHist();G.tab=5;render();toast(L('戻しました','Restored'))}catch(e){toast(L('この記録は壊れているため戻せません','This record is damaged and cannot be restored'))}}
+async function snapRestore(id){try{const r=await snapGet(id);if(!r)throw 0;const{g}=parseBackup(r.data);await snapPut('pre','restore');const lang=G.lang;G=g;G.lang=lang;resetHist();G.tab=6;render();toast(L('戻しました','Restored'))}catch(e){toast(L('この記録は壊れているため戻せません','This record is damaged and cannot be restored'))}}
 async function snapRemove(id,b){if(!b.dataset.s){b.dataset.s=1;b.textContent=L('もう一度押すと削除','Press again');return}try{await snapDel(id)}catch(e){}snapRender()}
 setInterval(()=>autoSnap(),180000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSnap()});
@@ -749,7 +765,24 @@ function restoreJSON_old(text){const o=JSON.parse(text);let cur=o;
 function restoreJSON(text){const{g,lib}=parseBackup(text);preSnap('restore');
  if(lib){lib.forEach(e=>{if(!isObj(e)||typeof e.id!=='string'||typeof e.data!=='string')return;const i=LIB.findIndex(x=>x.id===e.id);if(i<0)LIB.push(e);else if((e.at||0)>(LIB[i].at||0))LIB[i]=e});try{localStorage.setItem(LIBK,JSON.stringify(LIB))}catch(x){}}
  G=g;resetHist()}
-function bkLoad(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{restoreJSON(String(r.result));G.tab=5;render();toast(L('読み込みました','Imported'))}catch(e){toast(L('読み込めませんでした','Could not import'))}};r.readAsText(f)}
+function bkLoad(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{restoreJSON(String(r.result));G.tab=6;render();toast(L('読み込みました','Imported'))}catch(e){toast(L('読み込めませんでした','Could not import'))}};r.readAsText(f)}
+function exportRows(kind,catIndex){
+ const saved=G.cur; if(catIndex!==undefined)G.cur=catIndex; const c=C(), rows=[];
+ const add=(a)=>rows.push(a.map(v=>String(v??'')));
+ if(kind==='entries'){add(['Category','Type','Seed','Name','Club','Status']);c.players.forEach((p,i)=>add([catName(c,G.cur),isT()?'Team':'Individual',i+1,p.name,p.club,c.pst[i]||'Active']));}
+ if(kind==='pool-results'||kind==='matches'){
+  add(['Category','Stage','Pool','Match ID','Fencer A','Score A','Score B','Fencer B','Winner','Status','Strip']);
+  if(!isT()&&c.pools.length)c.pools.forEach((pl,p)=>getBouts(pl.length).forEach(([a,b],j)=>{const v=c.ps[p+':'+a+'-'+b]||['','',''],o=outcome(v);add([catName(c,G.cur),'Pool',p+1,`P${p+1}-${j+1}`,pn(pl[a-1]),v[0],v[1],pn(pl[b-1]),o?pn(pl[o.w===0?a-1:b-1]):'',o?'Complete':'Pending',(c.pinfo[p]||{}).strip||'']);}));
+  if(c.pools.length||c.noPool){const D=deData();allM(D).forEach((m,i)=>{if(m.bye)return;const a=c.players[m.a]?.name||'',b=c.players[m.b]?.name||'',v=c.de[m.key]||['','',''],o=outcome(v);add([catName(c,G.cur),'DE','',`DE-${i+1}`,a,v[0],v[1],b,o?(o.w===0?a:b):'',o?'Complete':'Pending',(c.minfo[m.key]||{}).strip||'']);});}
+ }
+ if(kind==='rankings'){add(['Category','Rank','Name','Club','Wins','Bouts','Touches Scored','Touches Received','Status']);if(!isT()&&c.players.length)ranking().forEach(r=>add([catName(c,G.cur),r.rank,c.players[r.id]?.name,c.players[r.id]?.club,r.V,r.M,r.TS,r.TR,r.st||'Active']));else c.players.forEach((p,i)=>add([catName(c,G.cur),i+1,p.name,p.club,'','','','',c.pst[i]||'Active']));}
+ if(kind==='final'){add(['Category','Place','Name','Club','Status']);if(c.pools.length||c.noPool){const D=deData(),pl=placements(D).P;D.R.map(r=>({r,place:pl[r.id]})).sort((a,b)=>(a.place??999)-(b.place??999)||a.r.rank-b.r.rank).forEach((x,i)=>add([catName(c,G.cur),x.place??'',pn(x.r.id),clubOf(x.r.id),x.r.st||c.dst?.[x.r.id]||'Active']));}else c.players.forEach((p,i)=>add([catName(c,G.cur),i+1,p.name,p.club,'Pending']));}
+ G.cur=saved; return rows;
+}
+function exportText(kind,scope,updated){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(updated&&kind!=='pool-results'&&kind!=='matches')return;if(out.length&&rr.length)out.push([]);out.push(...rr)});return out.map(r=>r.map(v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n')}
+function exportCSV(kind,scope){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(out.length&&rr.length)out.push([]);out.push(...rr)});const csv='\ufeff'+out.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${(G.title||'tournament').replace(/[^\w\-]+/g,'_')}_${kind}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function copyExport(){const kind=$('#exkind').value,scope=$('#exscope').value,txt=exportText(kind,scope,false);try{await navigator.clipboard.writeText(txt);toast(L('コピーしました','Copied to clipboard'))}catch(e){const ta=$('#expreview');ta.value=txt;ta.focus();ta.select();toast(L('選択してコピーしてください','Select and copy the text'))}$('#expreview').value=txt;}
+function tExport(){return `<section><h2>${L('Google Sheets / CSV 出力','Google Sheets / CSV Export')}</h2><p class="mut">${L('必要なデータをコピーしてGoogleスプレッドシートに貼り付けるか、CSVでダウンロードします。オンライン同期は行いません。','Copy data into Google Sheets or download CSV. No online synchronization is used.')}</p><div class="row"><label>${L('データ','Data')} <select id="exkind"><option value="entries">Entries</option><option value="pool-results">Pool Results / Match Results</option><option value="rankings">Pool Rankings</option><option value="final">Final Rankings</option></select></label><label>${L('対象','Scope')} <select id="exscope"><option value="current">${L('現在のカテゴリー','Current category')}</option><option value="all">${L('全カテゴリー','All categories')}</option></select></label></div><div class="row"><button class="btn" onclick="copyExport()">${L('Google Sheets用にコピー','Copy for Google Sheets')}</button><button class="btn s" onclick="exportCSV($('#exkind').value,$('#exscope').value)">${L('CSVをダウンロード','Download CSV')}</button></div><label>${L('出力プレビュー','Export preview')}<textarea id="expreview" rows="12" spellcheck="false" placeholder="${L('出力内容がここに表示されます','Exported data will appear here')}"></textarea></label><p class="mut"><small>${L('コピー後、Google SheetsのA1セルを選択して貼り付けてください。差分出力は次段階で追加します。','After copying, select cell A1 in Google Sheets and paste. Incremental export will be added in a later phase.')}</small></p></section>`}
 function t4(){setTimeout(snapRender,0);return libHTML()+snapSec()+`<section><h2>${L('保存とバックアップ','Save & backup')}</h2><p class="mut">${L('入力内容はこの端末のブラウザに自動で保存されます(画面上部に保存時刻が出ます)。ブラウザのデータを消した場合や別の端末では引き継がれないため、大会中は区切りごとにバックアップを保存しておくと安心です。','Entries are saved automatically in this browser (the time is shown at the top). They are not carried over if you clear browser data or switch devices, so save a backup now and then during a tournament.')}</p>
 <p class="mut"><small>${G.lastBackup?L('最後のバックアップ: ','Last backup: ')+new Date(G.lastBackup).toLocaleString(G.lang==='en'?'en-US':'ja-JP'):L('まだバックアップを保存していません','No backup saved yet')}</small></p>
 <div class="row"><button class="btn" onclick="bkNow()">${L('ファイルに保存(全大会)','Save to file (all tournaments)')}</button><label class="btn s" style="display:inline-flex;align-items:center;margin:0">${L('ファイルから復元','Restore from file')}<input type="file" accept=".json,application/json" hidden onchange="bkLoad(this)"></label></div>
@@ -757,7 +790,7 @@ function t4(){setTimeout(snapRender,0);return libHTML()+snapSec()+`<section><h2>
 <textarea class="bk" id="bk" rows="6" placeholder="${L('ここにバックアップが表示されます。復元するときはここに貼り付けて「読み込む」を押します。','The backup appears here. To restore, paste it here and press Import.')}"></textarea><p id="bm" class="mut"></p></details></section>
 <section><button class="btn d" onclick="wipe(this)">${L('全データを削除して最初から','Delete all data and start over')}</button></section>`}
 function bkOut(){const e=$('#bk');e.value=JSON.stringify(G);e.select();$('#bm').textContent=L('書き出しました。全選択してコピーしてください。','Exported. Select all and copy it.')}
-function bkIn(){try{restoreJSON($('#bk').value);G.tab=5;render();const m=$('#bm');if(m)m.textContent=L('読み込みました: ','Imported: ')+G.cats.length+L('カテゴリー',' categories')}catch(e){const m=$('#bm');if(m)m.textContent=L('読み込めませんでした。バックアップの内容を確認してください。','Could not import. Check the backup text.')}}
+function bkIn(){try{restoreJSON($('#bk').value);G.tab=6;render();const m=$('#bm');if(m)m.textContent=L('読み込みました: ','Imported: ')+G.cats.length+L('カテゴリー',' categories')}catch(e){const m=$('#bm');if(m)m.textContent=L('読み込めませんでした。バックアップの内容を確認してください。','Could not import. Check the backup text.')}}
 function wipe(b){if(b.dataset.s){preSnap('wipe');const lang=G.lang;G=fresh();G.lang=lang;G.tab=0;resetHist();render()}else{b.dataset.s=1;b.textContent=L('もう一度押すと全データを削除します','Press again to delete all data')}}
 /* ---------- print ---------- */
 const PAPER={a4p:['A4 portrait',718],a4l:['A4 landscape',1047],a3p:['A3 portrait',1047],a3l:['A3 landscape',1512]};
