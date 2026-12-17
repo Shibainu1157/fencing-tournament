@@ -1,26 +1,18 @@
-# FencingFlow — 公式紹介サイト / Official website
+# FENCING TOURNAMENT MANAGER
 
-このパッケージは公式紹介サイトと既存の大会管理アプリをまとめた静的サイトです。
+English-first landing page with English, 日本語, 繁體中文, Français and Español.
 
-## ファイル
-- `index.html`: 日英切替対応の紹介サイト（画面画像は内蔵）
-- `app.html`: 提供されたプロフェッショナルUI版（アプリ本体は変更していません）
-- `favicon.svg`: サイトアイコン
-- `.nojekyll`: GitHub Pages用
+## Deploy
+Upload `index.html`, `app.html`, `favicon.svg`, `.nojekyll` and this README to the root of your GitHub Pages repository. In Settings → Pages choose Deploy from a branch, main / (root).
 
-## 公開手順
-1. GitHubで公開用リポジトリを作成する。
-2. このフォルダーの中身をリポジトリのルートへアップロードする。
-3. Settings → Pages → Build and deployment の Source で Deploy from a branch を選択。
-4. `main` / `(root)` を選び Save。公開URLはPagesの画面で確認する。
+## Source visibility / ソース公開について
+The direct HTML download links have been removed as a deterrent to casual copying. All files served to a browser remain accessible to users, even when the development repository is private. No source encryption, obfuscation, or anti-debugging is applied. Keep the editable development copy private. A public Pages repository exposes its published files; true secrecy for core algorithms requires a server-side architecture.
 
-## 注意
-- FencingFlowは仮の名称です。公開前に名称・商標、第三者素材とコードの利用権、ライセンスを確認してください。
-- 公開版アプリのURLが変わると、従来のローカル保存データを直接読めないことがあります。既存の大会はJSONでバックアップしてから移行してください。
-- サイトは静的HTMLのみ。外部の分析ツールは追加していません。アプリ内の既存の外部寄付リンクはそのままです。
-- デモ環境、PWA、端末間同期は未追加です。サンプル画面は操作可能なデモではありません。
-- ライセンスは未指定のため、LICENSEは含めていません。公開前に決定してください。
-- 本番前に大会規定に合わせ、得点・順位・印刷・バックアップをテストしてください。
+HTMLダウンロード導線を削除しましたが、ソース閲覧・コピーの防止ではありません。元コードは非公開で保管し、公開前に著作権表示・利用条件を決定してください。ライセンスは未指定です。
 
-## English
-Upload the contents to the repository root and enable GitHub Pages from the `main` branch, root directory. The landing page has Japanese and English localization; `app.html` is the supplied existing tournament manager. Back up event data to JSON before switching origins. Verify naming, rights, license and competition rules before publication. No PWA or multi-device synchronization is included.
+## Notes
+- The app opens with the selected site language; tournament calculation and data format are unchanged.
+- No direct offline download is promoted. A separately obtained standalone HTML file can still be used offline.
+- The supplied app retains its existing links, including donation links. No PWA or real-time synchronization added.
+- Export JSON backups before switching origins. Test event rules, storage and printing before live use.
+- Verify naming, rights and license before public release. Screenshots show sample data in Japanese.

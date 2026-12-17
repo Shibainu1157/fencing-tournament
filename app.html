@@ -255,7 +255,7 @@ function loadG(){let raw=null;
  try{raw=localStorage.getItem(KEY);if(raw){const s0=JSON.parse(raw),g=Object.assign(fresh(),s0);if(!Array.isArray(g.cats)||!g.cats.length)throw new Error('format');g.cats.forEach(rawCheck);norm(g);return g}}catch(e){try{localStorage.setItem(KEY+'-corrupt',raw)}catch(x){}CORRUPT=true}
  try{const o=JSON.parse(localStorage.getItem(KEY1));if(o&&Array.isArray(o.players)){const g=fresh();Object.assign(g.cats[0],{roster:o.roster||o.players.map(p=>({name:p.name,club:p.club||''})),players:o.players,poolCount:o.poolCount||0,pools:o.pools||[],ps:o.ps||{},cut:o.cut||0,seeds:o.seeds||[],bronze:o.bronze!==false,de:o.de||{}});g.title=o.title||'';g.cats.forEach(rawCheck);norm(g);return g}}catch(e){}
  return fresh()}
-G=loadG();norm();
+G=loadG();norm();try{const siteLang=new URLSearchParams(location.search).get('lang');if(['en','ja','zh-TW','fr','es'].includes(siteLang))G.lang=siteLang}catch(e){}
 const C=()=>G.cats[G.cur];
 const catName=(c,i)=>c.name||L('カテゴリー','Category ')+(i+1);
 const snap=()=>JSON.stringify(G.cats);
