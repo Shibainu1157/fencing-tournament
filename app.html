@@ -218,7 +218,7 @@ Object.assign(ZH,{"Tournament overview":"賽事總覽","Participants":"參賽者
 Object.assign(FR,{"Tournament overview":"Vue d’ensemble du tournoi","Participants":"Participants","Bouts completed":"Assauts terminés","In progress":"En cours","Remaining":"Restants","Completion":"Avancement","Review these items":"Points à vérifier","Duplicate names":"Noms en double","Unapplied roster changes":"Modifications de la liste non appliquées","Active bouts without a strip":"Assauts actifs sans piste","Duplicate strip assignments":"Piste attribuée plusieurs fois","Open roster":"Ouvrir la liste","Open schedule":"Ouvrir le planning","Open pools":"Ouvrir les poules","Open bracket":"Ouvrir le tableau","All clear":"Aucun avertissement à traiter","No bouts scheduled yet":"Aucun assaut créé","Back to bracket":"Retour au tableau"});
 Object.assign(ES,{"Tournament overview":"Resumen del torneo","Participants":"Participantes","Bouts completed":"Asaltos completados","In progress":"En curso","Remaining":"Pendientes","Completion":"Progreso","Review these items":"Elementos que revisar","Duplicate names":"Nombres duplicados","Unapplied roster changes":"Cambios de lista sin aplicar","Active bouts without a strip":"Asaltos activos sin pista","Duplicate strip assignments":"Pista asignada más de una vez","Open roster":"Abrir lista","Open schedule":"Abrir programación","Open pools":"Abrir grupos","Open bracket":"Abrir cuadro","All clear":"No hay avisos pendientes","No bouts scheduled yet":"Todavía no hay asaltos creados","Back to bracket":"Volver al cuadro"});
 const L=(ja,en)=>{const lang=G.lang||'en';if(lang==='ja')return ja;const dict=lang==='zh-TW'?ZH:lang==='fr'?FR:lang==='es'?ES:null;return dict?(Object.prototype.hasOwnProperty.call(dict,en)?dict[en]:en):en};
-function catDefaults(){return{kind:null,roster:[],players:[],poolCount:0,pools:[],ps:{},cut:0,cutN:0,dlock:false,dlockAt:0,seeds:[],bronze:true,third:'bronze',rpMode:'finalist',pst:{},dst:{},fsc:5,nstrip:4,noPool:false,de:{},locked:false,tbo:[],pinfo:{},minfo:{},ts:{}}}
+function catDefaults(){return{kind:null,roster:[],players:[],poolCount:0,pools:[],ps:{},cut:0,cutN:0,dlock:false,dlockAt:0,seeds:[],placeRule:'fie',bronze:true,third:'bronze',rpMode:'finalist',pst:{},dst:{},fsc:5,nstrip:4,noPool:false,de:{},locked:false,tbo:[],pinfo:{},minfo:{},ts:{}}}
 function newCat(name){return Object.assign(catDefaults(),{id:uid(),name})}
 function fresh(){return{v:2,tid:uid(),date:'',lang:'en',title:'',tab:0,cur:0,paper:'a4p',z:1,chg:0,lastBackup:0,audit:[],cats:[newCat('')]}}
 function loadG(){
@@ -227,7 +227,7 @@ function loadG(){
  return fresh()}
 function norm(g){g=g||G;if(!Array.isArray(g.audit))g.audit=[];g.audit=g.audit.filter(x=>x&&typeof x==='object'&&Number.isFinite(x.at)&&typeof x.stage==='string'&&typeof x.match==='string'&&Array.isArray(x.before)&&Array.isArray(x.after));
  const cl=x=>isInt(x)?String(+x):'';
- g.cats=g.cats.map(c=>{const o=Object.assign(catDefaults(),{id:uid(),name:''},c);for(const k of ['poolMax','deMax']){if(!Number.isInteger(o[k])||o[k]<1||o[k]>99)delete o[k]}if(c.third===undefined)o.third=c.bronze===false?'none':'bronze';if(o.kind==null&&(o.roster.length||o.players.length||o.pools.length))o.kind='ind';
+ g.cats=g.cats.map(c=>{const o=Object.assign(catDefaults(),{id:uid(),name:''},c);for(const k of ['poolMax','deMax']){if(!Number.isInteger(o[k])||o[k]<1||o[k]>99)delete o[k]}if(c.placeRule===undefined&&o.dlock)o.placeRule='shared';if(c.third===undefined)o.third=c.bronze===false?'none':'bronze';if(o.kind==null&&(o.roster.length||o.players.length||o.pools.length))o.kind='ind';
   Object.keys(o.ps).forEach(k=>{const v=o.ps[k];o.ps[k]=Array.isArray(v)?[cl(v[0]),cl(v[1]),(v[2]===0||v[2]===1)?v[2]:'']:['','','']});
   Object.keys(o.de).forEach(k=>{const v=o.de[k];o.de[k]=Array.isArray(v)?[cl(v[0]),cl(v[1]),(v[2]===0||v[2]===1)?v[2]:'',...(v[3]!==undefined?[String(v[3])]:[])]:['','','']});
   Object.values(o.ts).forEach(d=>{d.b=d.b.map(r=>[cl(r[0]),cl(r[1])])});
@@ -246,7 +246,7 @@ function rawCheck(c){const bad=m=>{throw new Error('invalid data: '+m)};if(!isOb
  Object.values(c.ts||{}).forEach(d=>{if(!isObj(d)||!Array.isArray(d.b)||d.b.length!==9||d.b.some(r=>!Array.isArray(r)||r.length<2))bad('relay sheet');if(d.t!==undefined&&(!Array.isArray(d.t)||d.t.length!==2||d.t.some(i=>!Number.isInteger(i)||i<0||i>=pl.length)))bad('relay teams')});
  Object.values(c.pst||{}).forEach(v=>{if(!['abf','abs','dq'].includes(v))bad('status')});Object.values(c.dst||{}).forEach(v=>{if(!['wd','dq'].includes(v))bad('DE status')});
  ['cut','cutN','fsc','nstrip','poolCount'].forEach(k=>{if(c[k]!==undefined&&!Number.isFinite(+c[k]))bad(k)});
- if(c.third!==undefined&&!['bronze','repechage','none'].includes(c.third))bad('third');if(c.rpMode!==undefined&&!['finalist','first'].includes(c.rpMode))bad('rpMode')}
+ if(c.placeRule!==undefined&&!['fie','shared'].includes(c.placeRule))bad('placeRule');if(c.third!==undefined&&!['bronze','repechage','none'].includes(c.third))bad('third');if(c.rpMode!==undefined&&!['finalist','first'].includes(c.rpMode))bad('rpMode')}
 function smoke(g){const keep=G,cur=g.cur;try{G=g;g.cats.forEach((c,i)=>{g.cur=i;ranking();c.pools.forEach((_,p)=>poolStats(p));if(c.pools.length||c.noPool){const D=deData();allM(D);const f=finalTable(D);placements(D);memberStats();qItems()}})}finally{G=keep;g.cur=cur}}
 function parseBackup(text){const o=JSON.parse(text);let cur=o,lib=null;
  if(isObj(o)&&isObj(o.current)&&Array.isArray(o.current.cats)){cur=o.current;lib=Array.isArray(o.library)?o.library:null}
@@ -387,8 +387,32 @@ function deData(){const c=C(),R=ranking(),E=R.filter(r=>!r.st),n=E.length;let ke
 
  return{R,E,n,Q,inQ,kept,size,nr,rounds,bm,rp,seedCount:sd0.length,byes,over:sdAll.length-sd0.length}}
 function allM(D){return[...D.rounds.flat(),...(D.bm?[D.bm]:[]),...(D.rp?D.rp.flatMap(x=>[...x.ms,...(x.bz?[x.bz]:[])]):[])]}
+function useSeedPlaces(c){return c.kind!=='team'&&c.placeRule!=='shared'&&c.third!=='repechage'}
+function changePlaces(rule){
+ if(isT()||dk()||!['fie','shared'].includes(rule))return;
+ C().placeRule=rule;save();render()
+}
+function placementControl(c){
+ if(isT()||c.third==='repechage')return '';
+ return `<div class="noprint" style="margin:12px 0"><label><b>${safetyText('最終順位の決定方法','Final ranking method','最終排名方式','Classement final','Clasificación final')}</b>
+ <select id="placeRule" onchange="changePlaces(this.value)" ${dk()?'disabled':''}>
+ <option value="fie" ${useSeedPlaces(c)?'selected':''}>${safetyText('FIE標準方式（シード順）','FIE · Seed order','FIE 標準（種子順序）','FIE · Ordre initial','FIE · Orden inicial')}</option>
+ <option value="shared" ${!useSeedPlaces(c)?'selected':''}>${safetyText('同率順位方式（従来）','Shared places (legacy)','同輪並列（原方式）','Ex æquo par tour','Empate por ronda')}</option></select></label>
+ <div><small>${useSeedPlaces(c)?safetyText('準々決勝以前の同じ回戦で敗れた選手は、予選後の順位順（予選なしは登録順）で順位を決めます。予選で完全同率の場合は試合前に抽選順を確認してください。','From the quarterfinals back, rank losers by post-pool order or by entry order without pools. Check the draw for exact ties before fencing.','八強及之前同輪落敗者依分組賽後的順序排名，無分組賽時依報名順序。完全同分時請先確認抽籤順序。','En quarts et aux tours précédents, départage selon le classement après les poules ou la liste initiale sans poules. Vérifiez le tirage en cas d’égalité.','En cuartos y rondas anteriores se usa el orden tras los grupos o el inicial sin grupos. Comprueba el sorteo en caso de empate.'):safetyText('同じ回戦の敗退者は同順位です。','Fencers eliminated in the same round share a place.','同輪落敗者並列。','Les éliminés du même tour sont ex æquo.','Los eliminados en la misma ronda comparten puesto.')}</small></div></div>`
+}
 function placements(D){const c=C(),P={},nr=D.nr,useBz=c.third==='bronze'&&nr>=2,useRp=c.third==='repechage'&&nr>=3;
  D.rounds.forEach((ms,r)=>ms.forEach(m=>{if(m.l!==undefined&&m.l!=='bye'&&!c.dst?.[m.l]){if(r===nr-2&&(useBz||useRp))return;P[m.l]=2**(nr-r-1)+1}}));
+ // D.R retains the saved tie draw. Bracket slots can differ from seed order.
+ if(useSeedPlaces(c)){
+  const order=new Map(D.R.map((r,i)=>[r.id,i]));
+  D.rounds.slice(0,Math.max(0,nr-2)).forEach((round,i)=>{
+   const losers=round.map(m=>m.l).filter(id=>order.has(id)&&!c.dst?.[id]);
+   // A later upset can change every place in this round.
+   if(round.some(m=>m.w===undefined)){for(const id of losers)delete P[id];return}
+   losers.sort((a,b)=>order.get(a)-order.get(b));
+   losers.forEach((id,j)=>{P[id]=2**(nr-i-1)+1+j})
+  })
+ }
  const fin=D.rounds[nr-1][0];if(fin.w!==undefined&&fin.w!=='bye')P[fin.w]=1;
  if(D.bm&&D.bm.w!==undefined){if(D.bm.w!=='bye'&&!c.dst?.[D.bm.w])P[D.bm.w]=3;if(D.bm.l!=='bye'&&D.bm.l!==undefined&&!c.dst?.[D.bm.l])P[D.bm.l]=4}
  let rpDone=true;
@@ -465,7 +489,7 @@ function nextHint(){const c=C();if(c.kind==null)return null;const n=c.players.le
  return c.dlock?{t:L('結果は確定済みです。印刷・共有ができます。','The results are locked. You can print or share them.'),tab:4,b:L('最終順位へ','Results')}:{t:L('全試合が終わりました。最終順位を確認して「結果を確定」で固定し、印刷・共有できます。','All bouts are finished. Check the standings, lock the results, then print or share them.'),tab:4,b:L('最終順位へ','Results')}}
 function updHint(){const e=document.querySelector('.hint'),h=hintBar();if(e)e.outerHTML=h;else if(h){const nav=document.querySelector('nav');if(nav)nav.insertAdjacentHTML('afterend',h)}}
 function hintBar(){const h=nextHint();if(!h)return'';return`<div class="hint noprint"><span>👉 ${h.t}</span>${h.tab!==G.tab?`<button class="btn sm" onclick="setTab(${h.tab})">${h.b}</button>`:''}</div>`}
-function setKind(k){const c=C();c.kind=k;if(k==='team')c.noPool=true;G.tab=0;render()}
+function setKind(k){const c=C();c.kind=k;if(k==='team')c.noPool=true;else c.third='none';G.tab=0;render()}
 function setTab(i){
  i=Number(i);if(!Number.isInteger(i)||i<0||i>=TABS().length)return;
  clearTimeout(RL);RL=null;
@@ -480,8 +504,8 @@ function showBracket(){setTab(2)}
 function setLang(v){G.lang=v||'en';render()}
 function catBar(){return `<div class="category-bar noprint"><span class="category-label">${L('カテゴリー','Category')}</span><div class="chips">${G.cats.map((c,i)=>`<button class="chip ${i===G.cur?'on':''}" aria-pressed="${i===G.cur}" onclick="selCat(${i})">${uiIcon(c.kind==='team'?'roster':'person')}<span>${esc(catName(c,i))}</span></button>`).join('')}<div class="category-actions"><button class="chip cat-add" onclick="addCat('ind')">${uiIcon('plus')}${L('個人戦','Individual')}</button><button class="chip cat-add" onclick="addCat('team')">${uiIcon('plus')}${L('団体戦','Team')}</button></div></div></div>`}
 function selCat(i){G.cur=i;render()}
-function addCat(k){k=k||'ind';const cur=C();if(cur.kind==null&&!(cur.roster.length||cur.players.length||cur.pools.length)){cur.kind=k;if(k==='team')cur.noPool=true;G.tab=0;render();return}
- const c=newCat('');c.kind=k;if(k==='team')c.noPool=true;G.cats.push(c);G.cur=G.cats.length-1;G.tab=0;render();window.scrollTo(0,0)}
+function addCat(k){k=k||'ind';const cur=C();if(cur.kind==null&&!(cur.roster.length||cur.players.length||cur.pools.length)){cur.kind=k;if(k==='team')cur.noPool=true;else cur.third='none';G.tab=0;render();return}
+ const c=newCat('');c.kind=k;if(k==='team')c.noPool=true;else c.third='none';G.cats.push(c);G.cur=G.cats.length-1;G.tab=0;render();window.scrollTo(0,0)}
 function printPanel(){return`<section class="noprint"><h3>${L('印刷','Print')}</h3><div class="row"><label>${L('用紙','Paper')} <select onchange="G.paper=this.value;save()">${[['a4p',L('A4 縦','A4 portrait')],['a4l',L('A4 横','A4 landscape')],['a3p',L('A3 縦','A3 portrait')],['a3l',L('A3 横','A3 landscape')]].map(([k,n])=>`<option value="${k}" ${G.paper===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
 <div class="row"><button class="btn" onclick="printScreen()">${L('この画面をプレビュー・印刷','Preview / print this screen')}</button><button class="btn" onclick="printAll()">${L('このカテゴリーをまとめて印刷','Print this whole category')}</button><button class="btn s" onclick="printBlank()">${L('空白のプール記録用紙を印刷','Print blank pool sheets')}</button>${isT()?`<button class="btn s" onclick="printTeamSheets()">${L('団体戦の記録用紙を印刷','Print team match sheets')}</button>`:''}</div></section>`}
 /* ---------- 1 roster ---------- */
@@ -645,6 +669,13 @@ function bracketHTML(D,z){let h=`<div class="brw"><div class="br" style="--z:${z
  if(D.bm)h+=`<div class="col"><h4>${L('3位決定戦','Bronze bout')}</h4><div class="ms"><div class="mw">${mcard(D.bm)}</div></div></div>`;
  return h+'</div></div>'}
 function paintBracket(){const D=deData(),all=allM(D);
+ // Keep the focused score inputs intact when a result changes.
+ const progress=$('#mainContent #deProgress');
+ if(progress){
+  progress.outerHTML=bracketProgress(D,poolTotals());
+  const lock=$('#mainContent #dlb');
+  if(lock)lock.outerHTML=dlockBar(D);
+ }
  all.forEach(m=>{const el=document.getElementById('mc-'+m.key);if(!el)return;
   if(el.dataset.sig!==sig(m)){el.innerHTML=mcRows(m);el.dataset.sig=sig(m);return}
   [m.a,m.b].forEach((x,i)=>{const r=document.getElementById('r'+i+'-'+m.key);if(r)r.classList.toggle('w',m.w!==undefined&&x!==undefined&&x!=='bye'&&x===m.w);const f=document.getElementById('f'+i+'-'+m.key);if(f)f.innerHTML=flagBtn(m,i)})})}
@@ -707,11 +738,12 @@ function setCut(v){if(dk())return;const c=C(),n=Math.max(0,Math.min(90,Math.floo
 function zoom(d){G.z=Math.max(.25,Math.min(2,Math.round((G.z+d)*100)/100));applyZ()}
 function applyZ(){const e=$('.br');if(e)e.style.setProperty('--z',G.z);save()}
 function zoomFit(){const e=$('.br'),w=$('.brw');if(!e)return;e.style.setProperty('--z',1);const nat=e.scrollWidth,av=w.clientWidth-26;G.z=Math.max(.25,Math.min(1.5,Math.round(av/nat*100)/100));applyZ()}
+function bracketProgress(D,T){const c=C();const all=allM(D).filter(m=>!m.bye),dn=all.filter(m=>m.w!==undefined).length;return `<section class="noprint" id="deProgress" aria-live="polite"><h3>${L('進行状況','Progress')}</h3><div class="pgs"><span class="pg ${dn===all.length?'ok':''}">${L('トーナメント','Bracket')}: ${dn}/${all.length}${L(' 試合終了',' bouts done')}</span></div>${!c.noPool&&!c.locked&&!T.left&&!T.pend?`<p class="mut" style="margin:8px 0 0"><small>${L('プール戦は全試合入力済みです。「プール戦」タブで「予選を確定」すると、得点を固定できます。','All pool bouts are entered. Use “Finalize pools” in the Pools tab to lock the scores.')}</small></p>`:''}</section>`}
 function t2(){const c=C();if(!c.pools.length&&!c.noPool)return`<p class="mut">${L('先にプール分けを作成し、プール戦の得点を入力してください。','Create the pools and enter the pool scores first.')}</p>`;
  const D=deData(),n=D.n,T=poolTotals();
- let h=limitsHTML();if(c.noPool)h+=pstSec();{const all=allM(D).filter(m=>!m.bye),dn=all.filter(m=>m.w!==undefined).length;h+=`<section class="noprint"><h3>${L('進行状況','Progress')}</h3><div class="pgs"><span class="pg ${dn===all.length?'ok':''}">${L('トーナメント','Bracket')}: ${dn}/${all.length}${L(' 試合終了',' bouts done')}</span></div>${!c.locked&&!T.left&&!T.pend?`<p class="mut" style="margin:8px 0 0"><small>${L('プール戦は全試合入力済みです。「プール戦」タブで「予選を確定」すると、得点を固定できます。','All pool bouts are entered. Use “Finalize pools” in the Pools tab to lock the scores.')}</small></p>`:''}</section>`}
+ let h=limitsHTML();if(c.noPool)h+=pstSec();h+=bracketProgress(D,T);
  if(!deReady()&&!T.left&&!T.pend)h+=`<div class="warn">${safetyText('予選の確定が必要です。「プール戦」タブで確定するまで得点は入力できません。','Finalize pools in the Pools tab before entering bracket scores.','請先在分組賽分頁確認賽果，才能輸入淘汰賽比分。','Validez les poules avant de saisir les scores du tableau.','Finaliza las poules antes de introducir los resultados del cuadro.')}</div>`;if(!deReady()&&(T.left||T.pend))h+=`<div class="warn">${L(`プール戦が未完了です(未入力 ${T.left} 件 / 同点で勝者未選択 ${T.pend} 件)。暫定順位でトーナメント表を表示しています。プール戦が確定してからトーナメントの得点を入力してください。`,`Pool play is unfinished (${T.left} not entered / ${T.pend} ties without a winner). The bracket uses provisional rankings; enter bracket scores only after the pools are final.`)}</div>`;
- h+=dlockBar(D);h+=`<section><h2>${L('トーナメントの設定','Bracket settings')}</h2><div class="row"><label>${L('予選カット率','Pool cut rate')} <input type="number" min="0" max="90" value="${c.cut}" style="width:5em;text-align:center" ${dk()?'disabled':''} onchange="setCut(this.value)"> %</label><label>${L('または進出人数','or advancing players')} <input type="number" min="0" max="${n}" value="${c.cutN||''}" placeholder="—" style="width:5em;text-align:center" ${dk()?'disabled':''} onchange="setCutN(this.value)"></label><label>${L('3位の決め方','Third place')} <select ${dk()?'disabled':''} onchange="setThird(this.value)"><option value="bronze" ${c.third==='bronze'?'selected':''}>${L('3位決定戦','Bronze bout')}</option>${isT()?'':`<option value="repechage" ${c.third==='repechage'?'selected':''}>${L('敗者復活戦','Repechage')}</option>`}<option value="none" ${c.third==='none'?'selected':''}>${L('行わない(準決勝の敗者は両方3位)','None (both semifinal losers are 3rd)')}</option></select></label>${c.third==='repechage'?`<label>${L('復活戦の方式','Repechage style')} <select ${dk()?'disabled':''} onchange="setRp(this.value)"><option value="finalist" ${c.rpMode!=='first'?'selected':''}>${L('決勝進出者に敗れた選手','Beaten by a finalist')}</option><option value="first" ${c.rpMode==='first'?'selected':''}>${L('1回戦の敗者全員','All first-round losers')}</option></select></label>`:''}</div>${c.third==='repechage'?`<p class="mut"><small>${D.nr>=3?(c.rpMode==='first'?L('各側で1回戦に負けた選手全員が勝ち抜き戦を行い、その勝者が準決勝の敗者と3位を争います(3位は2人)。ベスト8以上で行われます。','Everyone who lost in the first round on each side plays a knockout; its winner meets the semifinal loser for third place (two bronze medals). Needs a bracket of 8 or more.'):L('決勝に進んだ選手に敗れた選手が敗者復活戦を戦い、その勝者が準決勝の敗者と3位を争います(3位は2人)。ベスト8以上のトーナメントで行われます。','Players beaten by a finalist fight a repechage; its winner then meets the semifinal loser for third place (two bronze medals). Needs a bracket of 8 or more.')):L('人数が少ないため敗者復活戦は行われません(準決勝の敗者がそのまま3位)。','Too few entrants for a repechage; both semifinal losers are 3rd.')}</small></p>`:''}
+ h+=dlockBar(D);h+=`<section><h2>${L('トーナメントの設定','Bracket settings')}</h2>${placementControl(c)}<div class="row"><label>${L('予選カット率','Pool cut rate')} <input type="number" min="0" max="90" value="${c.cut}" style="width:5em;text-align:center" ${dk()?'disabled':''} onchange="setCut(this.value)"> %</label><label>${L('または進出人数','or advancing players')} <input type="number" min="0" max="${n}" value="${c.cutN||''}" placeholder="—" style="width:5em;text-align:center" ${dk()?'disabled':''} onchange="setCutN(this.value)"></label><label>${L('3位の決め方','Third place')} <select ${dk()?'disabled':''} onchange="setThird(this.value)"><option value="bronze" ${c.third==='bronze'?'selected':''}>${L('3位決定戦','Bronze bout')}</option>${isT()?'':`<option value="repechage" ${c.third==='repechage'?'selected':''}>${L('敗者復活戦','Repechage')}</option>`}<option value="none" ${c.third==='none'?'selected':''}>${L('行わない(準決勝の敗者は両方3位)','None (both semifinal losers are 3rd)')}</option></select></label>${c.third==='repechage'?`<label>${L('復活戦の方式','Repechage style')} <select ${dk()?'disabled':''} onchange="setRp(this.value)"><option value="finalist" ${c.rpMode!=='first'?'selected':''}>${L('決勝進出者に敗れた選手','Beaten by a finalist')}</option><option value="first" ${c.rpMode==='first'?'selected':''}>${L('1回戦の敗者全員','All first-round losers')}</option></select></label>`:''}</div>${c.third==='repechage'?`<p class="mut"><small>${D.nr>=3?(c.rpMode==='first'?L('各側で1回戦に負けた選手全員が勝ち抜き戦を行い、その勝者が準決勝の敗者と3位を争います(3位は2人)。ベスト8以上で行われます。','Everyone who lost in the first round on each side plays a knockout; its winner meets the semifinal loser for third place (two bronze medals). Needs a bracket of 8 or more.'):L('決勝に進んだ選手に敗れた選手が敗者復活戦を戦い、その勝者が準決勝の敗者と3位を争います(3位は2人)。ベスト8以上のトーナメントで行われます。','Players beaten by a finalist fight a repechage; its winner then meets the semifinal loser for third place (two bronze medals). Needs a bracket of 8 or more.')):L('人数が少ないため敗者復活戦は行われません(準決勝の敗者がそのまま3位)。','Too few entrants for a repechage; both semifinal losers are 3rd.')}</small></p>`:''}
 <small>${L(`${n}${isT()?'チーム':'人'}中 ${D.kept}${isT()?'チーム':'人'}が進出します。`,`${D.kept} of ${n} ${isT()?'teams':'players'} advance. `)}${L('進出人数を入れると、カット率より優先されます。カット率やシードを変えると、トーナメントの得点は消えます。','A number of advancing players takes priority over the cut rate. Changing the cut rate or byes clears the bracket scores.')}</small></section>`;
  h+=`<section><h2>${L('1回戦シード(BYE)の選手を指定','Choose first-round byes')}</h2><p class="mut">${L(`予選上位から自動で1回戦免除(BYE)が割り当てられます。今回の進出は${D.kept}人で、BYE枠は${D.byes}個です。ここでチェックした進出者は、BYE枠に優先して入ります(複数なら予選順位順)。`,`Byes go automatically to the top pool finishers. With ${D.kept} advancing there are ${D.byes} bye slot(s). Players checked here get byes first (in pool-rank order if several).`)}</p>`;
  if(D.byes){h+=`<div class="chk">${D.E.slice(0,D.kept).map(r=>`<label><input type="checkbox" ${c.seeds.includes(r.id)?'checked':''} ${dk()?'disabled':''} onchange="tg(${r.id},this.checked)">${esc(pn(r.id))} <small>&nbsp;(${c.noPool?L('シード','seed '):L('予選','pool ')}${r.rank}${L('位','')})</small></label>`).join('')}</div>`;
@@ -735,9 +767,9 @@ function tbMove(id,dir){if(dk())return;const c=C(),R=ranking(),same=(a,b)=>a.rat
 /* ---------- 4 results ---------- */
 const mems=id=>((C().players[id].m)||[]).filter(Boolean).join('・');
 function finalTable(D){const{P,done}=placements(D);
- const list=D.R.map(r=>({r,pl:P[r.id]})).sort((a,b)=>(a.pl??999)-(b.pl??999)||a.r.rank-b.r.rank);
+ const list=finalList(D,P);
  const medal=p=>p===1?'🥇':p===2?'🥈':p===3?'🥉':'';
- return{done,html:`<table class="tbl"><tr><th>${L('順位','Place')}</th><th class="l">${NM()}</th><th class="l">${L('所属','Club')}</th>${isT()?`<th class="l">${L('メンバー','Members')}</th>`:''}<th>${C().noPool?L('シード','Seed'):L('プール順位','Pool rank')}</th></tr>`+list.map(x=>`<tr><td>${(x.r.st||C().dst?.[x.r.id])?`<b>${stLabel(x.r.st||C().dst[x.r.id])}</b>`:`<b>${x.pl??'-'}</b> <span class="medal">${medal(x.pl)}</span>`}</td><td class="l">${esc(pn(x.r.id))}</td><td class="l">${esc(clubOf(x.r.id))}</td>${isT()?`<td class="l">${esc(mems(x.r.id))}</td>`:''}<td>${x.r.rank}</td></tr>`).join('')+'</table>'}}
+ return{done,html:`<table class="tbl"><tr><th>${L('順位','Place')}</th><th class="l">${NM()}</th><th class="l">${L('所属','Club')}</th>${isT()?`<th class="l">${L('メンバー','Members')}</th>`:''}<th>${C().noPool?L('シード','Seed'):L('プール順位','Pool rank')}</th></tr>`+list.map(x=>`<tr><td><b>${x.label}</b> <span class="medal">${medal(x.pl)}</span></td><td class="l">${esc(pn(x.r.id))}</td><td class="l">${esc(clubOf(x.r.id))}</td>${isT()?`<td class="l">${esc(mems(x.r.id))}</td>`:''}<td>${x.r.rank}</td></tr>`).join('')+'</table>'}}
 const nmx=x=>x==='bye'?'BYE':x===undefined?L('未定','TBD'):esc(pn(x));
 function mLabel(D,m){const k=String(m.key);if(k==='b')return L('3位決定戦','Bronze bout');if(k.startsWith('rb'))return L('3位決定(復活戦)','Third place (rep.)')+(k==='rb1'?' B':' A');if(k.startsWith('rp'))return L('復活戦','Repechage')+(k[2]==='1'?' B':' A');const[r,i]=k.split('-').map(Number);return rname(D.size/2**r)+' '+(i+1)}
 function qItems(){const c=C(),it=[];
@@ -802,7 +834,7 @@ function t3(){const c=C();if(!c.pools.length&&!c.noPool)return`<p class="mut">${
 function spreadsheetSafe(x){let t=String(x??'');return (/^[\s\uFEFF]*[=+@-]/.test(t)&&!/^[-+]?\d+(?:\.\d+)?$/.test(t))||/^[\t\r\n]/.test(t)?"'"+t:t}
 function csvCell(x){x=spreadsheetSafe(x);return/[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
 function csv(kind){const c=C(),D=deData();let rows;
- if(kind==='final'){const{P}=placements(D);rows=[[L('順位','Place'),NM(),L('所属','Club'),L('プール順位','Pool rank'),...(isT()?[L('メンバー','Members')]:[])]];D.R.map(r=>({r,pl:P[r.id]})).sort((a,b)=>(a.pl??999)-(b.pl??999)||a.r.rank-b.r.rank).forEach(x=>rows.push([x.r.st?stLabel(x.r.st):(x.pl??''),pn(x.r.id),clubOf(x.r.id),x.r.rank,...(isT()?[mems(x.r.id)]:[])]))}
+ if(kind==='final'){const{P}=placements(D);rows=[[L('順位','Place'),NM(),L('所属','Club'),L('プール順位','Pool rank'),...(isT()?[L('メンバー','Members')]:[])]];finalList(D,P).forEach(x=>rows.push([x.label,pn(x.r.id),clubOf(x.r.id),x.r.rank,...(isT()?[mems(x.r.id)]:[])]))}
  else if(kind==='members'){rows=[[L('チーム','Team'),L('選手','Fencer'),L('補欠','Reserve'),L('出場','Relays'),L('勝','Won'),L('得点','TS'),L('失点','TR'),L('得失点','Ind')]];memberStats().forEach(e=>rows.push([e.tname,e.name,e.rsv?'*':'',e.rel,e.win,e.TS,e.TR,e.TS-e.TR]))}
  else{rows=[[L('順位','Rank'),NM(),L('所属','Club'),L('プール','Pool'),'V',L('試合','M'),L('勝率','V/M'),L('得点','TS'),L('失点','TR'),L('得失点','Ind')]];D.R.forEach(r=>rows.push([r.rank,pn(r.id),clubOf(r.id),r.p+1,r.V,r.M,r.ratio.toFixed(2),r.TS,r.TR,r.ind]))}
  const text='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
@@ -819,7 +851,13 @@ function newT(keep,id){libSaveNow();const src=id?(()=>{try{return JSON.parse(LIB
 function delT(id,b){if(!b.dataset.s){b.dataset.s=1;b.textContent=L('もう一度押すと削除','Press again');return}LIB=LIB.filter(x=>x.id!==id);try{if(canPersist())localStorage.setItem(LIBK,JSON.stringify(LIB))}catch(e){}render()}
 function dlBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 const FONT='"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif';
-function finalList(D){const{P}=placements(D);return D.R.map(r=>({r,pl:P[r.id]})).sort((a,b)=>(a.pl??999)-(b.pl??999)||a.r.rank-b.r.rank)}
+function finalList(D,P=placements(D).P){
+ return D.R.map(r=>{
+  const status=r.st||C().dst?.[r.id]||'';
+  const pl=status?undefined:P[r.id];
+  return {r,pl,status,label:status?stLabel(status):(pl??'-')}
+ }).sort((a,b)=>(a.pl??Infinity)-(b.pl??Infinity)||a.r.rank-b.r.rank)
+}
 function fitTxt(g,t,w){t=String(t);if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 function newCv(W,H){const S=2,cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const g=cv.getContext('2d');g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='alphabetic';return{cv,g}}
 function imgHead(g,sub){g.fillStyle='#111';g.font='700 34px '+FONT;g.fillText(fitTxt(g,G.title||L('フェンシング大会','Fencing tournament'),840),30,56);g.font='600 22px '+FONT;g.fillStyle='#555';g.fillText(fitTxt(g,catName(C(),G.cur)+(G.date?'   '+G.date:''),840),30,92);g.font='700 22px '+FONT;g.fillStyle='#2563eb';g.fillText(sub,30,130)}
@@ -827,7 +865,7 @@ function imgFinal(D){const list=finalList(D),team=isT(),W=900,rowH=46,top=150,H=
  g.fillStyle='#f3f4f6';g.fillRect(20,top,W-40,40);g.fillStyle='#333';g.font='700 18px '+FONT;g.fillText(L('順位','Place'),36,top+27);g.fillText(NM(),130,top+27);g.fillText(L('所属','Club'),470,top+27);if(team)g.fillText(L('メンバー','Members'),640,top+27);
  list.forEach((x,i)=>{const y=top+48+i*rowH;if(i%2)  {g.fillStyle='#fafafa';g.fillRect(20,y,W-40,rowH)}
   const pl=x.r.st?null:x.pl;if(pl&&pl<=3){g.fillStyle=pl===1?'#f5b301':pl===2?'#b0b6bd':'#cd7f32';g.beginPath();g.arc(52,y+rowH/2,15,0,7);g.fill();g.fillStyle='#fff';g.font='700 18px '+FONT;g.textAlign='center';g.fillText(String(pl),52,y+rowH/2+6);g.textAlign='left'}
-  else{g.fillStyle='#111';g.font='700 20px '+FONT;g.fillText(x.r.st?stLabel(x.r.st):(x.pl??'-'),38,y+rowH/2+7)}
+  else{g.fillStyle='#111';g.font='700 20px '+FONT;g.fillText(x.label,38,y+rowH/2+7)}
   g.fillStyle='#111';g.font='600 22px '+FONT;g.fillText(fitTxt(g,pn(x.r.id),320),130,y+rowH/2+8);g.font='20px '+FONT;g.fillStyle='#555';g.fillText(fitTxt(g,clubOf(x.r.id),team?160:380),470,y+rowH/2+7);if(team)g.fillText(fitTxt(g,mems(x.r.id),230),640,y+rowH/2+7)});
  return cv}
 function imgBracket(D){const cardW=220,cardH=56,gap=14,col=250,top=190,pad=30,nc=D.nr+(D.bm?1:0),M=D.rounds[0].length,W=pad*2+nc*col-30,H=top+M*(cardH+gap)+30,{cv,g}=newCv(Math.max(W,600),H);imgHead(g,L('トーナメント表','Bracket'));
@@ -893,7 +931,7 @@ function exportRows(kind,catIndex){
    if(kind==='matches'&&(c.pools.length||c.noPool)){const D=deData();allM(D).forEach((m,i)=>{if(m.bye)return;const a=c.players[m.a]?.name||'',b=c.players[m.b]?.name||'',v=deVal(m.key,m.a,m.b),done=deReady()&&m.w!==undefined;add([catName(c,G.cur),'DE','',`DE-${i+1}`,a,v[0],v[1],b,done?pn(m.w):'',done?L('完了','Complete'):L('未完了','Pending'),(c.minfo[m.key]||{}).strip||'']);});}
  }
  if(kind==='rankings'){add([L('カテゴリー','Category'),L('順位','Rank'),L('名前','Name'),L('所属','Club'),L('勝数','Wins'),L('試合数','Bouts'),L('得点','Touches Scored'),L('失点','Touches Received'),L('状態','Status')]);if(c.players.length&&(c.pools.length||c.noPool))ranking().forEach(r=>add([catName(c,G.cur),r.rank,c.players[r.id]?.name,c.players[r.id]?.club,r.V,r.M,r.TS,r.TR,r.st||L('有効','Active')]));else c.players.forEach((p,i)=>add([catName(c,G.cur),i+1,p.name,p.club,'','','','',c.pst[i]||L('有効','Active')]));}
- if(kind==='final'){add([L('カテゴリー','Category'),L('順位','Place'),L('名前','Name'),L('所属','Club'),L('状態','Status')]);if(c.pools.length||c.noPool){const D=deData(),pl=placements(D).P;D.R.map(r=>({r,place:pl[r.id]})).sort((a,b)=>(a.place??999)-(b.place??999)||a.r.rank-b.r.rank).forEach((x,i)=>add([catName(c,G.cur),x.place??'',pn(x.r.id),clubOf(x.r.id),x.r.st||c.dst?.[x.r.id]||L('有効','Active')]));}else c.players.forEach((p,i)=>add([catName(c,G.cur),i+1,p.name,p.club,L('未完了','Pending')]));}
+ if(kind==='final'){add([L('カテゴリー','Category'),L('順位','Place'),L('名前','Name'),L('所属','Club'),L('状態','Status')]);if(c.pools.length||c.noPool){const D=deData();finalList(D).forEach((x,i)=>add([catName(c,G.cur),x.label,pn(x.r.id),clubOf(x.r.id),x.r.st||c.dst?.[x.r.id]||L('有効','Active')]));}else c.players.forEach((p,i)=>add([catName(c,G.cur),'-',p.name,p.club,L('未完了','Pending')]));}
  G.cur=saved; return rows;
 }
 function exportText(kind,scope,updated){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(updated&&kind!=='pool-results'&&kind!=='matches')return;if(out.length&&rr.length)out.push([]);out.push(...rr)});return out.map(r=>r.map(v=>{v=spreadsheetSafe(v).replace(/\t/g,' ');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n')}
