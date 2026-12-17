@@ -16,3 +16,13 @@ HTMLダウンロード導線を削除しましたが、ソース閲覧・コピ�
 - The supplied app retains its existing links, including donation links. No PWA or real-time synchronization added.
 - Export JSON backups before switching origins. Test event rules, storage and printing before live use.
 - Verify naming, rights and license before public release. Screenshots show sample data in Japanese.
+
+
+## Safety update (2026-12-17)
+- Score limits: individual 5/15 by default, configurable 1–99 before scores; team 45.
+- Bracket score entry requires finalized pools.
+- Relay results are committed only when all 9 relays are entered; clearing the relay clears the match result.
+- Reserved strips are excluded from repeated automatic assignment, including other categories.
+- Match CSV handles unresolved ties and team pools.
+- 40 regression tests and 12 boundary tests passed in local Chromium with simulated storage. Live deployment, real storage restart and physical printing not verified.
+- Export a JSON backup before replacing app.html. Review any legacy score warnings; existing stored results are not automatically rewritten.
