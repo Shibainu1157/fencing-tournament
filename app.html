@@ -356,7 +356,7 @@ function res(a,b,key,fromA='',fromB=''){const o={a,b,key},real=x=>x!==undefined&
  else if(a==='bye'&&real(b)){o.bye=1;if(db){o.w='bye';o.l=b;o.forfeit=1;o.forfeitStatus=db}else{o.w=b;o.l='bye'}}
  else if(b==='bye'&&real(a)){o.bye=1;if(da){o.w='bye';o.l=a;o.forfeit=1;o.forfeitStatus=da}else{o.w=a;o.l='bye'}}
  else if(real(a)&&real(b)){
-  if(da&&db){o.forfeit=1;o.w='bye';o.l='bye';o.bye=1;o.doubleForfeit=1}
+  if(da&&db){o.forfeit=1;o.doubleForfeit=1}
   else if(da||db){o.forfeit=1;o.w=da?b:a;o.l=da?a:b;o.forfeitStatus=da||db}
   else{o.live=1;const oc=deOutcome(key,a,b);if(oc){o.tie=oc.tie;if(oc.w>=0){o.w=oc.w===0?a:b;o.l=oc.w===0?b:a}}}}
  return o}
@@ -437,7 +437,7 @@ function placements(D){const c=C(),P={},nr=D.nr,useBz=c.third==='bronze'&&nr>=2,
   else if(x.direct!==undefined&&x.direct!=='bye'&&!c.dst?.[x.direct])P[x.direct]=3;else rpDone=false
  });
  let k=D.kept;D.R.forEach(r=>{if(!D.inQ.has(r.id)&&!r.st){k++;P[r.id]=k}});
- const done=!!fin&&fin.w!==undefined&&(!D.bm||D.bm.w!==undefined)&&rpDone;return{P,done}}
+ const done=!allM(D).some(m=>m.doubleForfeit)&&!!fin&&fin.w!==undefined&&(!D.bm||D.bm.w!==undefined)&&rpDone;return{P,done}}
 
 /* ---------- ui parts ---------- */
 const TABS=()=>[isT()?L('チーム登録','Teams'):L('選手登録','Roster'),L('プール戦','Pools'),L('トーナメント表','Bracket'),L('進行管理','Schedule'),L('最終順位','Results'),L('出力','Export'),L('保存','Save'),safetyText('設定','Settings','設定','Paramètres','Ajustes')];
@@ -614,9 +614,21 @@ function matrixHTML(p,blank){const c=C(),pl=c.pools[p],n=pl.length,st=poolStats(
   const r=st.rows[i];h+=blank?'<td></td>'.repeat(7):`<td>${r.V}</td><td>${r.M}</td><td>${r.ratio.toFixed(2)}</td><td>${r.TS}</td><td>${r.TR}</td><td>${r.ind>0?'+':''}${r.ind}</td><td><b>${rk.indexOf(r)+1}</b></td>`;h+='</tr>'});
  return h+`</table></div>${blank?'':`<small>${L('V=勝ち(数字は自分の得点)/ ?=同点で勝者未選択','V = win (number is own score) / ? = tie without a chosen winner')}</small>`}`}
 function lockBar(T){const c=C(),ok=T.left===0&&T.pend===0;return`<section id="lkb"><h3>${L('予選の確定','Finalize pools')}</h3>${c.locked?`<p>🔒 ${L('予選は確定済みです。得点は変更できません。','Pools are finalized. Scores are locked.')}</p><button class="btn s" onclick="setLock(false)">${L('確定を解除して修正する','Unlock to edit')}</button>`:`<p class="mut">${ok?L('すべての試合が入力済みです。確定すると得点が固定され、順位を確定したままトーナメント表に進めます。','All bouts are entered. Finalizing locks the scores so the bracket cannot change by accident.'):L('すべての試合を入力し、同点の勝者を選ぶと確定できます。','Enter every bout and choose winners for ties to finalize.')}</p><button class="btn" ${ok?'':'disabled'} onclick="setLock(true)">${L('予選を確定する','Finalize pools')}</button>`}</section>`}
-function dlockBar(D){const c=C(),all=allM(D).filter(m=>!m.bye),dn=all.filter(m=>m.w!==undefined).length,fin=dn===all.length;
+function unresolvedForfeit(D){
+ const m=allM(D).find(x=>x.doubleForfeit);
+ if(!m)return '';
+ return mLabel(D,m)+' — '+pn(m.a)+' / '+pn(m.b)+' — '+safetyText(
+ '両者が棄権または失格のため、結果を確定できません。トーナメント表で棄権・失格を記録した試合を確認し、入力を訂正してください。',
+ 'Both sides withdrew or were disqualified. Results cannot be locked. Review and correct the original entries in the bracket.',
+ '雙方均棄權或失格，無法鎖定賽果。請回到淘汰賽表，核對並更正原比賽的紀錄。',
+ 'Les deux adversaires ont déclaré forfait ou ont été disqualifiés. Verrouillage impossible. Vérifiez et corrigez les saisies initiales dans le tableau.',
+ 'Ambas partes se retiraron o fueron descalificadas. No se pueden bloquear los resultados. Revise y corrija las entradas originales en el cuadro.')
+}
+function dlockBar(D){const issue=unresolvedForfeit(D);
+ if(issue&&!C().dlock)return `<section class="noprint" id="dlb"><p class="warn" role="alert">${esc(issue)}</p><button class="btn" onclick="lockD(this)" disabled>🔒 ${L('結果を確定する','Lock the results')}</button></section>`;
+ const c=C(),all=allM(D).filter(m=>!m.bye),dn=all.filter(m=>m.w!==undefined).length,fin=dn===all.length;
  return`<section class="noprint" id="dlb"><h3>🔒 ${L('結果の確定(ロック)','Lock the results')}</h3>${c.dlock?`<p>${L('結果は確定済みです','The results are locked')} (${new Date(c.dlockAt).toLocaleString(({'en':'en-US','ja':'ja-JP','zh-TW':'zh-TW','fr':'fr-FR','es':'es-ES'}[G.lang]||'en-US'))})。${L('プール戦とトーナメントの得点・設定・順位は変更できません。','Pool and bracket scores, settings and rankings cannot be changed.')}</p><button class="btn d" onclick="unlockD(this)">${L('ロックを解除する','Unlock')}</button>`:`<p class="mut">${fin?L('全試合が終わりました。確定すると、プール戦とトーナメントの得点・設定が固定され、誤って変更されなくなります。','All bouts are finished. Locking freezes pool and bracket scores and settings so they cannot be changed by accident.'):L(`まだ終わっていない試合が ${all.length-dn} 試合あります。確定すると、今の状態で固定されます。`,`${all.length-dn} bout(s) are not finished. Locking freezes things as they are.`)}</p><button class="btn" onclick="lockD(this)">🔒 ${L('結果を確定する','Lock the results')}</button>`}</section>`}
-function lockD(b){if(hasInvalidResults()){toast(invalidResultMessage());return}if(!deReady()){toast(L('予選を確定する','Finalize pools'));return}const D=deData(),open=allM(D).filter(m=>!m.bye&&m.w===undefined).length;if(open&&!b.dataset.s){b.dataset.s=1;b.textContent=L('未完了の試合があります。もう一度押すと確定します','Unfinished bouts remain. Press again to lock');return}
+function lockD(b){if(hasInvalidResults()){toast(invalidResultMessage());return}if(!deReady()){toast(L('予選を確定する','Finalize pools'));return}const D=deData(),issue=unresolvedForfeit(D);if(issue){toast(issue);return}const open=allM(D).filter(m=>!m.bye&&m.w===undefined).length;if(open&&!b.dataset.s){b.dataset.s=1;b.textContent=L('未完了の試合があります。もう一度押すと確定します','Unfinished bouts remain. Press again to lock');return}
  const c=C();c.dlock=true;c.dlockAt=Date.now();c.locked=true;closeTS();save();render();toast(L('結果を確定しました','Results locked'))}
 function unlockD(b){if(!b.dataset.s){b.dataset.s=1;b.textContent=L('もう一度押すと解除します(得点を変更できるようになります)','Press again to unlock (scores become editable)');return}
  const c=C();c.dlock=false;c.dlockAt=0;save();render();toast(L('ロックを解除しました。プール戦のロックは「プール戦」タブで解除します','Unlocked. Unlock the pools separately in the Pools tab'))}
@@ -797,10 +809,12 @@ function tbMove(id,dir){if(dk())return;const c=C(),R=ranking(),same=(a,b)=>a.rat
  const ids=R.slice(s0,e+1).map(r=>r.id),a=ids.indexOf(id),b=a+dir;if(b<0||b>=ids.length)return;[ids[a],ids[b]]=[ids[b],ids[a]];c.tbo.push(ids);if(c.tbo.length>60)c.tbo.shift();save();render()}
 /* ---------- 4 results ---------- */
 const mems=id=>((C().players[id].m)||[]).filter(Boolean).join('・');
+function medal(p){return p===1?'🥇':p===2?'🥈':p===3?'🥉':''}
+function rankHeading(){return C().noPool?L('シード','Seed'):L('プール順位','Pool rank')}
 function finalTable(D){const{P,done}=placements(D);
  const list=finalList(D,P);
- const medal=p=>p===1?'🥇':p===2?'🥈':p===3?'🥉':'';
- return{done,html:`<table class="tbl"><tr><th>${L('順位','Place')}</th><th class="l">${NM()}</th><th class="l">${L('所属','Club')}</th>${isT()?`<th class="l">${L('メンバー','Members')}</th>`:''}<th>${C().noPool?L('シード','Seed'):L('プール順位','Pool rank')}</th></tr>`+list.map(x=>`<tr><td><b>${x.label}</b> <span class="medal">${medal(x.pl)}</span></td><td class="l">${esc(pn(x.r.id))}</td><td class="l">${esc(clubOf(x.r.id))}</td>${isT()?`<td class="l">${esc(mems(x.r.id))}</td>`:''}<td>${x.r.rank}</td></tr>`).join('')+'</table>'}}
+
+ return{done,html:`<table class="tbl"><tr><th>${L('順位','Place')}</th><th class="l">${NM()}</th><th class="l">${L('所属','Club')}</th>${isT()?`<th class="l">${L('メンバー','Members')}</th>`:''}<th>${rankHeading()}</th></tr>`+list.map(x=>`<tr><td><b>${x.label}</b> <span class="medal">${medal(x.pl)}</span></td><td class="l">${esc(pn(x.r.id))}</td><td class="l">${esc(clubOf(x.r.id))}</td>${isT()?`<td class="l">${esc(mems(x.r.id))}</td>`:''}<td>${x.r.rank}</td></tr>`).join('')+'</table>'}}
 const nmx=x=>x==='bye'?'BYE':x===undefined?L('未定','TBD'):esc(pn(x));
 function mLabel(D,m){const k=String(m.key);if(k==='b')return L('3位決定戦','Bronze bout');if(k.startsWith('rb'))return L('3位決定(復活戦)','Third place (rep.)')+(k==='rb1'?' B':' A');if(k.startsWith('rp'))return L('復活戦','Repechage')+(k[2]==='1'?' B':' A');const[r,i]=k.split('-').map(Number);return rname(D.size/2**r)+' '+(i+1)}
 function qItems(){const c=C(),it=[];
@@ -808,10 +822,18 @@ function qItems(){const c=C(),it=[];
  if(deReady()&&(c.pools.length||c.noPool)){const D=deData();allM(D).forEach(m=>{if(m.bye)return;const mi=c.minfo[m.key]||{};it.push({t:'de',key:m.key,m,done:m.w!==undefined,live:!!m.live,st:mi.st||'',strip:mi.strip||'',ref:mi.ref||'',time:mi.time||'',title:mLabel(D,m)})})}
  return it}
 function whoText(x){return x.t==='pool'?x.names.map(esc).join(' / '):nmx(x.m.a)+' <small>vs</small> '+nmx(x.m.b)}
-function callText(x){const nm=i=>i==='bye'||i===undefined?'':pn(i),st=x.strip?(G.lang==='en'?'Strip '+x.strip+': ':'ピスト'+x.strip+'番、'):'';
- if(x.t==='pool')return G.lang==='en'?`${x.title}, ${st}${x.names.join(', ')}, please report.`:`${x.title}、${st}${x.names.map(n=>n+(isT()?'':'さん')).join('、')}、入ってください。`;
- const a=nm(x.m.a),b=nm(x.m.b);
- return G.lang==='en'?`${st}${a} ${isT()?'versus':'and'} ${b}, please report.`:(isT()?`${st}${a}対${b}、入ってください。`:`${st}${a}さんと${b}さん、入ってください。`)}
+function callText(x){
+ const pool=x.t==='pool',team=isT(),p=x.strip,n=x.p+1;
+ const names=pool?x.names:[pn(x.m.a),pn(x.m.b)];
+ const pair=(word,sep=', ' )=>names.join(pool?sep:word);
+ const ja=names.map(v=>v+(team?'':'さん')).join(pool?'、':team?'対':'と');
+ return safetyText(
+  (pool?'プール'+n+'、':'')+ja+'、'+(p?'ピスト'+p+'番に':'')+'入ってください。',
+  (pool?'Pool '+n+', ':'')+pair(team?' versus ':' and ')+', please report'+(p?' to strip '+p:'')+'.',
+  (pool?'第'+n+'組，':'')+'請'+pair(team?' 對 ':' 和 ','、')+(p?'前往第'+p+'號劍道':'到場')+'報到。',
+  (pool?'Poule '+n+', ':'')+pair(team?' contre ':' et ')+', veuillez vous présenter'+(p?' sur la piste '+p:'')+'.',
+  (pool?'Grupo '+n+', ':'')+pair(team?' contra ':' y ')+', preséntense'+(p?' en la pista '+p:'')+', por favor.')
+}
 function speak(t){try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=({'en':'en-US','ja':'ja-JP','zh-TW':'zh-TW','fr':'fr-FR','es':'es-ES'}[G.lang]||'en-US');speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
 function qCard(x){const c=C(),N=c.nstrip||4,
  sel=`<select class="qs" onchange="qSet('${x.key}','strip',this.value)"><option value="">${L('ピスト未定','No strip')}</option>${Array.from({length:Math.max(N,+x.strip||0)},(_,i)=>`<option value="${i+1}" ${String(x.strip)===String(i+1)?'selected':''}>${L('ピスト','Strip ')}${i+1}</option>`).join('')}</select>`;
@@ -865,7 +887,7 @@ function t3(){const c=C();if(!c.pools.length&&!c.noPool)return`<p class="mut">${
 function spreadsheetSafe(x){let t=String(x??'');return (/^[\s\uFEFF]*[=+@-]/.test(t)&&!/^[-+]?\d+(?:\.\d+)?$/.test(t))||/^[\t\r\n]/.test(t)?"'"+t:t}
 function csvCell(x){x=spreadsheetSafe(x);return/[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
 function csv(kind){const c=C(),D=deData();let rows;
- if(kind==='final'){const{P}=placements(D);rows=[[L('順位','Place'),NM(),L('所属','Club'),L('プール順位','Pool rank'),...(isT()?[L('メンバー','Members')]:[])]];finalList(D,P).forEach(x=>rows.push([x.label,pn(x.r.id),clubOf(x.r.id),x.r.rank,...(isT()?[mems(x.r.id)]:[])]))}
+ if(kind==='final'){const{P}=placements(D);rows=[[L('順位','Place'),NM(),L('所属','Club'),rankHeading(),...(isT()?[L('メンバー','Members')]:[])]];finalList(D,P).forEach(x=>rows.push([x.label,pn(x.r.id),clubOf(x.r.id),x.r.rank,...(isT()?[mems(x.r.id)]:[])]))}
  else if(kind==='members'){rows=[[L('チーム','Team'),L('選手','Fencer'),L('補欠','Reserve'),L('出場','Relays'),L('勝','Won'),L('得点','TS'),L('失点','TR'),L('得失点','Ind')]];memberStats().forEach(e=>rows.push([e.tname,e.name,e.rsv?'*':'',e.rel,e.win,e.TS,e.TR,e.TS-e.TR]))}
  else{rows=[[L('順位','Rank'),NM(),L('所属','Club'),L('プール','Pool'),'V',L('試合','M'),L('勝率','V/M'),L('得点','TS'),L('失点','TR'),L('得失点','Ind')]];D.R.forEach(r=>rows.push([r.rank,pn(r.id),clubOf(r.id),r.p+1,r.V,r.M,r.ratio.toFixed(2),r.TS,r.TR,r.ind]))}
  const text='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
@@ -895,7 +917,7 @@ function imgHead(g,sub){g.fillStyle='#111';g.font='700 34px '+FONT;g.fillText(fi
 function imgFinal(D){const list=finalList(D),team=isT(),W=900,rowH=46,top=150,H=top+48+list.length*rowH+30,{cv,g}=newCv(W,H);imgHead(g,L('最終順位','Final standings'));
  g.fillStyle='#f3f4f6';g.fillRect(20,top,W-40,40);g.fillStyle='#333';g.font='700 18px '+FONT;g.fillText(L('順位','Place'),36,top+27);g.fillText(NM(),130,top+27);g.fillText(L('所属','Club'),470,top+27);if(team)g.fillText(L('メンバー','Members'),640,top+27);
  list.forEach((x,i)=>{const y=top+48+i*rowH;if(i%2)  {g.fillStyle='#fafafa';g.fillRect(20,y,W-40,rowH)}
-  const pl=x.status?null:x.pl;if(pl&&pl<=3){g.fillStyle=pl===1?'#f5b301':pl===2?'#b0b6bd':'#cd7f32';g.beginPath();g.arc(52,y+rowH/2,15,0,7);g.fill();g.fillStyle='#fff';g.font='700 18px '+FONT;g.textAlign='center';g.fillText(String(pl),52,y+rowH/2+6);g.textAlign='left'}
+  const pl=x.pl;if(medal(pl)){g.fillStyle=pl===1?'#f5b301':pl===2?'#b0b6bd':'#cd7f32';g.beginPath();g.arc(52,y+rowH/2,15,0,7);g.fill();g.fillStyle='#fff';g.font='700 18px '+FONT;g.textAlign='center';g.fillText(String(pl),52,y+rowH/2+6);g.textAlign='left';if(x.status==='wd'){g.fillStyle='#111';g.font='700 17px '+FONT;g.fillText('DNF',74,y+rowH/2+6,50)}}
   else{g.fillStyle='#111';g.font='700 20px '+FONT;g.fillText(x.label,38,y+rowH/2+7,88)}
   g.fillStyle='#111';g.font='600 22px '+FONT;g.fillText(fitTxt(g,pn(x.r.id),320),130,y+rowH/2+8);g.font='20px '+FONT;g.fillStyle='#555';g.fillText(fitTxt(g,clubOf(x.r.id),team?160:380),470,y+rowH/2+7);if(team)g.fillText(fitTxt(g,mems(x.r.id),230),640,y+rowH/2+7)});
  return cv}
@@ -962,7 +984,7 @@ function exportRows(kind,catIndex){
    if(kind==='matches'&&(c.pools.length||c.noPool)){const D=deData();allM(D).forEach((m,i)=>{if(m.bye)return;const a=c.players[m.a]?.name||'',b=c.players[m.b]?.name||'',v=deVal(m.key,m.a,m.b),done=deReady()&&m.w!==undefined;add([catName(c,G.cur),'DE','',`DE-${i+1}`,a,v[0],v[1],b,done?pn(m.w):'',done?L('完了','Complete'):L('未完了','Pending'),(c.minfo[m.key]||{}).strip||'']);});}
  }
  if(kind==='rankings'){add([L('カテゴリー','Category'),L('順位','Rank'),L('名前','Name'),L('所属','Club'),L('勝数','Wins'),L('試合数','Bouts'),L('得点','Touches Scored'),L('失点','Touches Received'),L('状態','Status')]);if(c.players.length&&(c.pools.length||c.noPool))ranking().forEach(r=>add([catName(c,G.cur),r.rank,c.players[r.id]?.name,c.players[r.id]?.club,r.V,r.M,r.TS,r.TR,r.st||L('有効','Active')]));else c.players.forEach((p,i)=>add([catName(c,G.cur),i+1,p.name,p.club,'','','','',c.pst[i]||L('有効','Active')]));}
- if(kind==='final'){add([L('カテゴリー','Category'),L('順位','Place'),L('名前','Name'),L('所属','Club'),L('状態','Status')]);if(c.pools.length||c.noPool){const D=deData();finalList(D).forEach((x,i)=>add([catName(c,G.cur),x.label,pn(x.r.id),clubOf(x.r.id),x.status||L('有効','Active')]));}else c.players.forEach((p,i)=>add([catName(c,G.cur),'-',p.name,p.club,L('未完了','Pending')]));}
+ if(kind==='final'){add([L('カテゴリー','Category'),L('順位','Place'),L('名前','Name'),L('所属','Club'),L('状態','Status')]);if(c.pools.length||c.noPool){const D=deData();finalList(D).forEach((x,i)=>add([catName(c,G.cur),x.label,pn(x.r.id),clubOf(x.r.id),stLabel(x.status)||L('有効','Active')]));}else c.players.forEach((p,i)=>add([catName(c,G.cur),'-',p.name,p.club,L('未完了','Pending')]));}
  G.cur=saved; return rows;
 }
 function exportText(kind,scope,updated){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(updated&&kind!=='pool-results'&&kind!=='matches')return;if(out.length&&rr.length)out.push([]);out.push(...rr)});return out.map(r=>r.map(v=>{v=spreadsheetSafe(v).replace(/\t/g,' ');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n')}
