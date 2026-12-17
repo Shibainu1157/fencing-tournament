@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Open Fencing · Results</title>
+<link rel="stylesheet" href="results.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#10233e;font:16px system-ui}
+header{background:#10233e;color:white;padding:22px 5%;font-weight:750;letter-spacing:.06em}
+main{max-width:1050px;background:white;margin:2vh auto;padding:clamp(14px,3vw,38px);border-radius:14px}
+button,select,input{font:inherit;padding:10px;border:1px solid #cad5df;border-radius:8px;background:white;color:#16345c;margin:3px;max-width:96%}
+button[aria-pressed=true],#refresh{background:#075c52;color:white}button:disabled{opacity:.65}#stamp{font-size:14px;line-height:1.6}
+</style>
+<header>OPEN FENCING / RESULTS</header>
+<main><select id="language"><option value="ja">日本語</option><option value="en">English</option><option value="zh-TW">繁體中文</option><option value="fr">Français</option><option value="es">Español</option></select>
+<button id="refresh"></button><div id="message" role="status"></div><p id="stamp"></p><section id="results"></section></main>
+<script src="config.js"></script><script src="shared.js"></script><script src="viewer.js"></script></html>
