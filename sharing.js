@@ -64,7 +64,16 @@ async function startSharing(){
  }
  add('h2',published?status+' · v'+state.revision:rt('未公開','Unpublished','未發布','Non publié','Sin publicar'))
  if(published)add('p',Results.text(13,G.lang)+' '+date(state.updated)+' · '+Results.text(17,G.lang)+' '+date(state.expires))
- if(state.checksum!==checksum)add('p',rt('未公開の変更があります','Unpublished changes','尚有變更未發布','Modifications non publiées','Cambios sin publicar')).className='warn'
+ if(snapshot.categories.length && published && state.expires>Date.now() && state.checksum!==checksum && state.state==='live')add('p',rt('未公開の変更があります。公開ボタンで反映してください。','Unpublished changes','尚有變更未發布','Modifications non publiées','Cambios sin publicar')).className='warn'
+ if (published && state.state==='live' && state.expires>Date.now() && state.checksum===checksum) {
+  add('p',rt('現在の結果は公開済みです','Current results published','目前賽果已發布','Résultats actuels publiés','Resultados actuales publicados')).className='confirmState'
+ }
+ if (!published && snapshot.categories.length) {
+  add('p',rt('初回公開後に、下のプレビューと同じ内容をQRコードから閲覧できます。','After publication the QR code opens the results previewed below.','首次發布後即可掃碼查看下方預覽的內容。','Après publication, le QR code donne accès aux résultats présentés ci-dessous.','Tras publicar, el QR mostrará los resultados de la vista previa.'))
+ }
+ if (!snapshot.categories.length) {
+  add('p',rt('先に名簿の登録を反映してください。','Apply the roster first.','請先套用名單。','Validez la liste des participants.','Aplica la lista de participantes.'))
+ }
  add('p',rt('全カテゴリーの選手名・所属・試合結果をリンクを知る人に公開します。','Anyone with the link can view names, clubs and results across all categories.','持有連結者可查看所有組別的姓名、單位及賽果。','Le lien donne accès aux noms, clubs et résultats de toutes les catégories.','El enlace muestra nombres, clubes y resultados de todas las categorías.'))
  const lifetimeMs = 3 * 24 * 60 * 60 * 1000
  // Revisions retain the first publication deadline. Cap older, longer settings.
@@ -120,21 +129,38 @@ async function startSharing(){
    buttons.forEach(b=>b.disabled=false)
   }
  }
+ const actions=add('div')
+ actions.className='publishActions'
+ const manage=add('details')
+ manage.className='shareAdmin'
+ const summary=document.createElement('summary')
+ summary.textContent=rt('公開停止・大会終了・削除','Pause, finish or delete','暫停、結束或刪除','Suspendre, terminer ou supprimer','Pausar, finalizar o eliminar')
+ manage.append(summary)
+ manage.hidden=true
  if(configured){
-  for(const action of Object.keys(labels)){
+  for(const action of ["publish","status","pause","finish","delete"]){
    if(!published&&!['publish','status'].includes(action))continue
    if(published&&state.expires<=Date.now()&&!['status','delete'].includes(action))continue
    if(!snapshot.categories.length&&['publish','finish'].includes(action))continue
    const b=button(labels[action],()=>send(action))
    if(action==='publish')b.className='btn'
+   if(action==='status'||action==='publish')actions.append(b)
+   else {manage.hidden=false;manage.append(b)}
   }
  }
- const link=add('a',url.href)
+ const main=document.createElement('div')
+ main.className='sharePrimary'
+ main.append(...box.children)
+ box.append(main)
+ const side=add('div')
+ side.className='shareSide'
+ const link=add('a',rt('閲覧ページを開く ↗','Open viewer ↗','開啟賽果頁 ↗','Voir les résultats ↗','Ver resultados ↗'))
+ link.title=url.href
  link.style.display='block'
  link.href=url.href
  link.target='_blank'
  link.rel='noopener'
- button(rt('URLをコピー','Copy URL','複製網址','Copier le lien','Copiar URL'),async()=>{
+ const copyButton=button(rt('URLをコピー','Copy URL','複製網址','Copier le lien','Copiar URL'),async()=>{
   try{await navigator.clipboard.writeText(url.href);feedback.textContent='✓ URL'}catch{feedback.textContent=url.href}
  })
  const qr=qrcode(0,'M')
@@ -143,7 +169,7 @@ async function startSharing(){
  const img=add('img')
  img.src=qr.createDataURL(5,20)
  img.alt='QR'
- button('QR · '+L('印刷','Print'), () => {
+ const printButton=button('QR · '+L('印刷','Print'), () => {
   const title = G.title.trim() || snapshot.title
   const printed = new Date().toLocaleString(G.lang, {
    year:'numeric', month:'2-digit', day:'2-digit',
@@ -159,7 +185,13 @@ async function startSharing(){
    '<p style="font-size:9pt">'+esc(url.href)+'</p></article>'
   )
  })
- add('h3',rt('公開プレビュー','Publication preview','發布預覽','Aperçu','Vista previa'))
- if(snapshot.categories.length)Results.render(add('div'),snapshot,G.lang)
+ side.append(img,link,copyButton,printButton)
+ const heading=add('h3',rt('公開プレビュー','Publication preview','發布預覽','Aperçu','Vista previa'))
+ heading.className='wide'
+ if(snapshot.categories.length){
+  const preview=add('div')
+  preview.className='wide'
+  Results.render(preview,snapshot,G.lang)
+ }
  else add('p',TABS()[0]+' · 0')
 }

@@ -223,10 +223,46 @@ section{background:var(--card);border:1px solid var(--bd);border-radius:12px;pad
 body > :not(#pa),#pa button,#pa input,#pa select,#pa textarea,#pa .noprint{display:none!important}
 body #pa{display:block!important}#pa article+article{break-before:page}#pa tr{break-inside:avoid}#pa .tw{overflow:visible}#pa .tbl td{white-space:normal;overflow-wrap:anywhere}#pa .tbl{min-width:0;width:100%}
 }
-</style><link rel="stylesheet" href="results.css"></head>
+</style><link rel="stylesheet" href="results.css"><style>#outputHub [hidden]{display:none!important}
+#outputHub .methods{display:flex;gap:5px;background:var(--soft);padding:5px;border:1px solid var(--bd);border-radius:14px;margin-bottom:12px}
+.methods button{flex:1;min-width:0;min-height:48px;padding:8px;border:0;background:transparent;color:var(--fg);font:inherit;font-weight:700;cursor:pointer;border-radius:9px;overflow-wrap:anywhere}
+.methods button[aria-pressed=true]{background:#153a64;color:#fff}
+.methods small{display:inline-block;background:#a2efdb;color:#11463c;border-radius:5px;padding:2px 6px;font-size:10px;letter-spacing:.04em}
+.manualPublish{border:1px solid #efd59a;border-left:5px solid #d88a08;background:#fff8e8;color:#703b09;padding:16px 20px;border-radius:10px;line-height:1.7}
+.manualPublish strong{display:block;font-size:16px}
+.manualPublish div{font-size:14px;margin-top:5px}
+.manualPublish button{font:inherit;background:transparent;color:#155490;border:0;text-decoration:underline;cursor:pointer;padding:2px}
+#shareBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,30%);column-gap:24px;row-gap:10px;align-items:start}
+#shareBox>*{grid-column:1;min-width:0;margin:0}
+#shareBox .shareSide{grid-column:2;grid-row:1/12;text-align:center;background:var(--soft);padding:16px;border-radius:14px}
+#shareBox .shareSide img{width:min(100%,244px);margin:0 auto 10px}
+#shareBox .shareSide a{font-size:13px;text-decoration:underline;color:var(--ac);margin:6px auto}
+#shareBox .wide{grid-column:1/-1}
+#shareBox .publishActions{display:flex;flex-wrap:wrap;align-items:center}
+#shareBox .publishActions .btn:first-child{font-size:16px;padding:13px 24px}
+#shareBox .shareAdmin{border-top:1px solid var(--bd);padding-top:10px}
+.shareAdmin summary{cursor:pointer;font-size:14px;font-weight:bold;padding:6px}
+#shareBox .confirmState{color:#116041;background:#ddf7eb;padding:10px;border-radius:8px;font-weight:bold}
+#outputHub .btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#outputHub #expreview{width:100%;font-family:monospace;white-space:pre;overflow:auto}
+@media(max-width:760px){
+#shareBox{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#shareBox .shareSide img{max-width:210px}
+#outputHub .methods button{font-size:13px;padding:5px 2px}
+.manualPublish{padding:12px}.manualPublish strong{font-size:15px}
+#outputHub .row>*{max-width:100%}#outputHub select{max-width:100%}
+}
+#shareBox .shareSide{grid-row:1}
+.sharePrimary>p{font-size:14px;line-height:1.6;margin:10px 0}
+.sharePrimary>p:empty{display:none}
+.sharePrimary .publishActions{margin:14px 0}
+#shareBox .wide{margin-top:12px}
+#outputHub{scroll-margin-top:70px}
+#outputHub #shareBox{margin-top:14px}
+</style></head>
 <body>
 <div id="app"></div>
-<div id="pa"></div><script src="config.js"></script><script src="shared.js"></script><script src="qrcode.js"></script><script src="sharing.js"></script>
+<div id="pa"></div><script src="config.js"></script><script src="shared.js"></script><script src="qrcode.js"></script><script src="sharing.js?v=28"></script>
 <script>
 const KEY='fencing-tournament-v2',KEY1='fencing-tournament-v1';
 const $=s=>document.querySelector(s);
@@ -466,9 +502,9 @@ function placements(D){const c=C(),P={},nr=D.nr,useBz=c.third==='bronze'&&nr>=2,
  const done=!allM(D).some(m=>m.doubleForfeit)&&!!fin&&fin.w!==undefined&&(!D.bm||D.bm.w!==undefined)&&rpDone;return{P,done}}
 
 /* ---------- ui parts ---------- */
-const TABS=()=>[isT()?L('チーム登録','Teams'):L('選手登録','Roster'),L('プール戦','Pools'),L('トーナメント表','Bracket'),L('試合管理','Schedule'),L('最終順位','Results'),L('出力','Export'),L('保存','Save'),safetyText('設定','Settings','設定','Paramètres','Ajustes'),qualTitle(),typeof sharingTitle==='function'?sharingTitle():'Share'];
+const TABS=()=>[isT()?L('チーム登録','Teams'):L('選手登録','Roster'),L('プール戦','Pools'),L('トーナメント表','Bracket'),L('試合管理','Schedule'),L('最終順位','Results'),safetyText('結果共有・出力','Share & export','分享與匯出','Partage et export','Compartir y exportar'),L('保存','Save'),safetyText('設定','Settings','設定','Paramètres','Ajustes'),qualTitle()];
 const UI_ICONS={settings:'<path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',brand:'<path d="m4 20 13-13m-2-2 4 4M4 16l4 4M20 4l-3 3M4 4l4 4m2 2 10 10m-4 0 4-4"/>',roster:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M16 3.2a4 4 0 0 1 0 7.6"/>',pools:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bracket:'<path d="M3 4h5v6H3m0 4h5v6H3m5-13h5v10H8m5-5h8"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"/>',results:'<path d="M8 21h8m-4-4v4M7 4h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',save:'<path d="M5 3h12l4 4v14H3V3h2zM7 3v6h10V3M7 21v-8h10v8"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12"/>',redo:'<path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12"/>',person:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
-const UI_NAV=['roster','pools','bracket','schedule','results','export','save','settings','results','export'];
+const UI_NAV=['roster','pools','bracket','schedule','results','export','save','settings','results'];
 function uiIcon(k){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${UI_ICONS[k]||''}</svg>`}
 function uiScreenTitle(){return `<div class="screen-title noprint"><span class="screen-icon">${uiIcon(UI_NAV[G.tab])}</span><div><h1>${esc(TABS()[G.tab])}</h1><small>${esc(catName(C(),G.cur))}</small></div></div>`}
 function topbar(){return`<header class="app-masthead"><div class="top"><div class="brand"><span class="brand-mark">${uiIcon('brand')}</span><div class="brand-copy"><span class="brand-kicker">FENCING TOURNAMENT MANAGER</span><b class="brand-title">${esc(G.title)||L('フェンシング大会運営','Fencing Tournament')}</b>${G.date?`<span class="brand-date">${esc(G.date)}</span>`:''}</div></div><a class="manual-access noprint" style="text-decoration:none;white-space:nowrap;flex:none;color:white;background:#2055ac;border:1px solid #8cb3ea;font-size:13px;font-weight:700;border-radius:8px;padding:9px 12px" href="manuals/index.html" target="_blank" rel="noopener">${safetyText("マニュアル","Manual","使用手冊","Guide","Manual")}</a><div class="top-tools"><span id="st" role="status"></span><button class="btn sm s noprint" id="undo" onclick="undo()" ${H.undo.length&&!dk()?'':'disabled'} aria-label="${L('元に戻す','Undo')}" title="${L('元に戻す','Undo')}">${uiIcon('undo')}</button><button class="btn sm s noprint" id="redo" onclick="redo()" ${H.redo.length&&!dk()?'':'disabled'} aria-label="${L('やり直す','Redo')}" title="${L('やり直す','Redo')}">${uiIcon('redo')}</button><select class="noprint langpick" aria-label="Language" onchange="setLang(this.value)"><option value="en" ${G.lang==='en'?'selected':''}>English</option><option value="ja" ${G.lang==='ja'?'selected':''}>日本語</option><option value="zh-TW" ${G.lang==='zh-TW'?'selected':''}>繁體中文</option><option value="fr" ${G.lang==='fr'?'selected':''}>Français</option><option value="es" ${G.lang==='es'?'selected':''}>Español</option></select></div></div></header>`}
@@ -497,16 +533,25 @@ function render(){
  document.documentElement.lang=G.lang;const c0=C(),app=$('#app');rosterKeys(c0);
  if(c0.kind==null&&(c0.roster.length||c0.players.length||c0.pools.length))c0.kind='ind';
  if(c0.kind==null){app.innerHTML=topbar()+`<main class="wrap">${G.cats.length>1?catBar():''}${chooser()}</main>`;save();return}
+ if(G.tab===9)G.tab=5;
  if(!Number.isInteger(G.tab)||G.tab<0||G.tab>=TABS().length)G.tab=0;
  if(!$('#mainNav')){
   app.innerHTML='<div id="headSlot"></div><div id="backupSlot"></div><div id="categorySlot" class="noprint"></div><nav id="mainNav" aria-label="Tournament navigation"></nav><div id="hintSlot"></div><main class="wrap" id="mainContent"></main>';
   $('#mainNav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(Number(b.dataset.tab))});
  }
  const nav=$('#mainNav'),labels=TABS(),signature=JSON.stringify(labels);
- if(nav.dataset.labels!==signature){nav.innerHTML=[0,1,8,2,3,4,9,5,6,7].map(i=>[labels[i],i]).map(([t,i])=>`<button type="button" data-tab="${i}">${uiIcon(UI_NAV[i])}<span>${esc(t)}</span></button>`).join('');nav.dataset.labels=signature}
+ if(nav.dataset.labels!==signature){nav.innerHTML=[0,1,8,2,3,4,5,6,7].map(i=>[labels[i],i]).map(([t,i])=>`<button type="button" data-tab="${i}">${uiIcon(UI_NAV[i])}<span>${esc(t)}</span></button>`).join('');nav.dataset.labels=signature}
  nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',+b.dataset.tab===G.tab);if(+b.dataset.tab===G.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const activeTab=nav.querySelector('button.on')
+ if(activeTab && nav.scrollWidth>nav.clientWidth){
+  const tabBounds=activeTab.getBoundingClientRect()
+  const navBounds=nav.getBoundingClientRect()
+  if(tabBounds.left<navBounds.left||tabBounds.right>navBounds.right){
+   nav.scrollLeft+=(tabBounds.left+tabBounds.right-navBounds.left-navBounds.right)/2
+  }
+ }
  $('#headSlot').innerHTML=topbar();$('#backupSlot').innerHTML=backupBanner();$('#categorySlot').innerHTML=catBar();
- try{$('#hintSlot').innerHTML=hintBar();$('#mainContent').innerHTML=uiScreenTitle()+legacySafetyWarning()+(G.tab===3?dashboardHTML():'')+[t0,t1,t2,tS,t3,tExport,t4,adminPanel,qualScreen,window.sharePanel||(()=>"<p>sharing.js</p>")][G.tab]()}
+ try{$('#hintSlot').innerHTML=hintBar();$('#mainContent').innerHTML=uiScreenTitle()+legacySafetyWarning()+(G.tab===3?dashboardHTML():'')+[t0,t1,t2,tS,t3,resultsHub,t4,adminPanel,qualScreen][G.tab]()}
  catch(e){console.error('Screen render failed',e);$('#mainContent').innerHTML=`<div class="warn" role="alert">${L('画面を表示できませんでした。データは削除していません。別のタブに移動するか、再表示してください。','Unable to display this screen. No data was deleted. Choose another tab or retry.')} <button type="button" class="btn sm" onclick="render()">${L('再表示','Retry')}</button></div>`;return}
  save()
 }
@@ -530,7 +575,7 @@ function updHint(){const e=document.querySelector('.hint'),h=hintBar();if(e)e.ou
 function hintBar(){const h=nextHint();if(!h)return'';return`<div class="hint noprint"><span>👉 ${h.t}</span>${h.tab!==G.tab?`<button class="btn sm" onclick="setTab(${h.tab})">${h.b}</button>`:''}</div>`}
 function setKind(k){const c=C();c.kind=k;if(!hasRecords(c)&&!c.players.length){c.poolMax=20;c.deMax=20}if(k==='team')c.noPool=true;else c.third='none';G.tab=0;render()}
 function setTab(i){
- i=Number(i);if(!Number.isInteger(i)||i<0||i>=TABS().length)return;
+ i=Number(i);if(i===9)i=5;if(!Number.isInteger(i)||i<0||i>=TABS().length)return;
  clearTimeout(RL);RL=null;
  const active=document.activeElement;if(active&&/^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName))active.blur();
  clearTimeout(RL);RL=null;
@@ -1282,7 +1327,60 @@ function exportRows(kind,catIndex){
 function exportText(kind,scope,updated){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(updated&&kind!=='pool-results'&&kind!=='matches')return;if(out.length&&rr.length)out.push([]);out.push(...rr)});return out.map(r=>r.map(v=>{v=spreadsheetSafe(v).replace(/\t/g,' ');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n')}
 function exportCSV(kind,scope){let cats=scope==='all'?G.cats.map((_,i)=>i):[G.cur],out=[];cats.forEach(i=>{let rr=exportRows(kind,i);if(out.length&&rr.length)out.push([]);out.push(...rr)});const csv='\ufeff'+out.map(r=>r.map(v=>'"'+spreadsheetSafe(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${(G.title||'tournament').replace(/[^\w\-]+/g,'_')}_${kind}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function copyExport(){const kind=$('#exkind').value,scope=$('#exscope').value,txt=exportText(kind,scope,false);try{await navigator.clipboard.writeText(txt);toast(L('コピーしました','Copied to clipboard'))}catch(e){const ta=$('#expreview');ta.value=txt;ta.focus();ta.select();toast(L('選択してコピーしてください','Select and copy the text'))}$('#expreview').value=txt;}
-function tExport(){return printPanel()+`<section><h2>${L('Google Sheets / CSV 出力','Google Sheets / CSV Export')}</h2><p class="mut">${L('必要なデータをコピーしてGoogleスプレッドシートに貼り付けるか、CSVでダウンロードします。オンライン同期は行いません。','Copy data into Google Sheets or download CSV. No online synchronization is used.')}</p><div class="row"><label>${L('データ','Data')} <select id="exkind"><option value="entries">${L('登録データ','Entries')}</option><option value="pool-results">${L('プール結果／試合結果','Pool Results / Match Results')}</option><option value="rankings">${L('プール順位','Pool Rankings')}</option><option value="final">${L('最終順位','Final Rankings')}</option></select></label><label>${L('対象','Scope')} <select id="exscope"><option value="current">${L('現在のカテゴリー','Current category')}</option><option value="all">${L('全カテゴリー','All categories')}</option></select></label></div><div class="row"><button class="btn" onclick="copyExport()">${L('Google Sheets用にコピー','Copy for Google Sheets')}</button><button class="btn s" onclick="exportCSV($('#exkind').value,$('#exscope').value)">${L('CSVをダウンロード','Download CSV')}</button></div><label>${L('出力プレビュー','Export preview')}<textarea id="expreview" rows="12" spellcheck="false" placeholder="${L('出力内容がここに表示されます','Exported data will appear here')}"></textarea></label><p class="mut"><small>${L('コピー後、Google SheetsのA1セルを選択して貼り付けてください。差分出力は次段階で追加します。','After copying, select cell A1 in Google Sheets and paste. Incremental export will be added in a later phase.')}</small></p></section>`}
+function resultsHub() {
+ const labels = [
+  rt('QRコードで共有','QR sharing','QR 碼分享','Partage QR','Compartir por QR'),
+  'Google Sheets / CSV',
+  L('印刷','Print')
+ ]
+ const manual=rt(
+  'QRコードの結果は自動更新されません。得点や順位を変更したら、その都度「最新結果を公開」を押してください。',
+  'QR results do not update automatically. Click “Publish results” after each change to scores or standings.',
+  'QR 碼賽果不會自動更新。每次修改比分或排名後，請按「發布賽果」。',
+  'Les résultats du QR code ne se mettent pas à jour automatiquement. Cliquez sur « Publier » après chaque modification des scores ou du classement.',
+  'Los resultados del QR no se actualizan solos. Pulsa «Publicar» después de cada cambio de marcador o clasificación.'
+ )
+ const backup=rt(
+  'QR共有はベータ版です。大会前に、予備の共有手段としてGoogleスプレッドシートもご準備ください。',
+  'QR sharing is in beta. Prepare a Google Sheet before the event as a backup way to share results.',
+  'QR 碼分享仍在測試中。請於賽前準備 Google 試算表，作為備用分享方式。',
+  'Le partage QR est en bêta. Préparez aussi une feuille Google Sheets avant la compétition pour pouvoir partager les résultats en cas de besoin.',
+  'El uso de códigos QR está en fase beta. Prepara una hoja de Google antes del torneo para compartir resultados si fuera necesario.'
+ )
+ const prepare=rt('シートの準備手順','Prepare a sheet','準備試算表','Préparer la feuille','Preparar la hoja')
+ const missing=rt('QR共有を読み込めません。Googleスプレッドシートをご利用ください。','QR sharing unavailable. Use Google Sheets.','無法載入 QR 分享，請使用 Google 試算表。','Partage QR indisponible. Utilisez Google Sheets.','QR no disponible. Usa Google Sheets.')
+ const qr=window.sharePanel && window.qrcode && typeof Results!=='undefined'?sharePanel():'<section>'+missing+'</section>'
+ return `<div id="outputHub" class="noprint">
+ <div class="methods" role="group" aria-label="${TABS()[5]}">
+ ${labels.map((name,i)=>`<button type="button" aria-controls="method${i}" aria-pressed="${i===0}" onclick="chooseMethod(${i})">${name}${i===0?' <small>BETA</small>':''}</button>`).join('')}
+ </div>
+ <div id="method0">
+  <div class="manualPublish"><strong>${manual}</strong><div>${backup} <button onclick="chooseMethod(1,true)">${prepare} →</button></div></div>
+  ${qr}
+ </div>
+ <div id="method1" hidden>${tExport()}</div>
+ <div id="method2" hidden>${printPanel()}</div>
+ </div>`
+}
+function chooseMethod(index, focus=false) {
+ document.querySelectorAll('#outputHub .methods button').forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(index===i))
+  document.getElementById('method'+i).hidden=i!==index
+  if(focus && index===i)button.focus()
+ })
+ if(index===1)updateSheetPreview()
+}
+function updateSheetPreview(){
+ $('#expreview').value=exportText($('#exkind').value,$('#exscope').value,false)
+}
+function sheetGuide(){
+ return rt('① 空のシートを用意し、下でデータと対象を選択　②「Google Sheets用にコピー」を押し、A1に貼り付け　③ 共有範囲を確認し、閲覧者用リンクを配布。結果を変更したら貼り直してください。',
+ '1. Create a blank sheet and select the data and scope below. 2. Copy for Google Sheets and paste into A1. 3. Check access and share a view-only link. Paste again after changes.',
+ '① 建立空白試算表，選擇資料與範圍。② 複製並貼到 A1。③ 確認權限後分享唯讀連結。資料更新時請重新貼上。',
+ '1. Créez une feuille vide et choisissez les données et les catégories. 2. Copiez et collez en A1. 3. Vérifiez les droits et partagez un lien en lecture seule. Répétez le collage après chaque modification.',
+ '1. Crea una hoja en blanco y elige los datos y el alcance. 2. Copia y pega en A1. 3. Revisa los permisos y comparte el enlace de solo lectura. Vuelve a pegar tras cada cambio.')
+}
+function tExport(){return `<section><h2>${L('Google Sheets / CSV 出力','Google Sheets / CSV Export')}</h2><p class="mut">${sheetGuide()}</p><div class="row"><label>${L('データ','Data')} <select id="exkind" onchange="updateSheetPreview()"><option value="entries">${L('登録データ','Entries')}</option><option value="pool-results">${L('プール結果／試合結果','Pool Results / Match Results')}</option><option value="rankings">${L('プール順位','Pool Rankings')}</option><option value="final">${L('最終順位','Final Rankings')}</option></select></label><label>${L('対象','Scope')} <select id="exscope" onchange="updateSheetPreview()"><option value="current">${L('現在のカテゴリー','Current category')}</option><option value="all">${L('全カテゴリー','All categories')}</option></select></label></div><div class="row"><button class="btn" onclick="copyExport()">${L('Google Sheets用にコピー','Copy for Google Sheets')}</button><button class="btn s" onclick="exportCSV($('#exkind').value,$('#exscope').value)">${L('CSVをダウンロード','Download CSV')}</button></div><label>${L('出力プレビュー','Export preview')}<textarea id="expreview" rows="12" spellcheck="false" placeholder="${L('出力内容がここに表示されます','Exported data will appear here')}"></textarea></label></section>`}
 function t4(){return `<section><h2>${L('保存とバックアップ','Save & backup')}</h2><p class="mut">${L('入力内容はこの端末のブラウザに自動で保存されます(画面上部に保存時刻が出ます)。ブラウザのデータを消した場合や別の端末では引き継がれないため、大会中は区切りごとにバックアップを保存しておくと安心です。','Entries are saved automatically in this browser (the time is shown at the top). They are not carried over if you clear browser data or switch devices, so save a backup now and then during a tournament.')}</p>
 <p class="mut"><small>${G.lastBackup?rt('前回のファイル書き出し開始時刻　','Last download started ','上次開始下載 ','Dernier téléchargement lancé à ','Última descarga iniciada ')+new Date(G.lastBackup).toLocaleString(({'en':'en-US','ja':'ja-JP','zh-TW':'zh-TW','fr':'fr-FR','es':'es-ES'}[G.lang]||'en-US')):L('まだバックアップを保存していません','No backup saved yet')}</small></p>
 <div class="row"><button class="btn" onclick="bkNow(false)">${fileAction()}</button><button class="btn s" onclick="bkNow()">${L('ファイルに保存(全大会)','Save to file (all tournaments)')}</button><label class="btn s" style="display:inline-flex;align-items:center;margin:0">${L('ファイルから復元','Restore from file')}<input type="file" accept=".json,application/json" hidden onchange="bkLoad(this)"></label></div>
