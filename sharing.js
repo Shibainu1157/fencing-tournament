@@ -1,4 +1,6 @@
 const publicationFeedback42 = new Map();
+const publicationChecks44 = new Map();
+const publicationBusy44 = new Set();
 function sharingTitle(){return rt('結果共有','Share results','分享賽果','Partage','Compartir')}
 function sharePanel(){
  setTimeout(startSharing,0)
@@ -100,18 +102,20 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
  const feedback=add('p')
  feedback.setAttribute('role','status')
  feedback.setAttribute('aria-live','polite')
- feedback.textContent=publicationFeedback42.get(slot)||''
+ feedback.textContent=publicationFeedback42.get(slot)||(published?rt('端末の記録（サーバー未確認）','Local record (server not checked)','本機記錄（未確認）','État local (non vérifié)','Registro local (sin verificar)'):'')
  const configured=location.protocol!=='file:'&&window.FTM_API&&!FTM_API.includes('YOUR-SUBDOMAIN')
  if(!configured)feedback.textContent=rt('接続先を設定してください','Configure endpoint','請設定連線','Configurer le serveur','Configurar servidor')+' · config.js'
  const labels={
   status:rt('公開状況を確認','Check publication','確認發布狀態','Vérifier la publication','Consultar publicación'),
-  publish:rt('最新結果を公開','Publish results','發布賽果','Publier','Publicar'),
+  publish:published?rt('最新の大会結果を反映','Update published results','更新賽果','Actualiser les résultats','Actualizar resultados'):rt('最新結果を公開','Publish results','發布賽果','Publier','Publicar'),
   pause:rt('公開停止','Pause','暫停','Suspendre','Pausar'),
   finish:Results.text(18,G.lang)+' · '+Results.text(17,G.lang)+' +24h',
   delete:rt('公開データを削除','Delete publication','刪除公開資料','Supprimer la publication','Eliminar publicación')
  }
  async function send(action){
+  if(publicationBusy44.has(slot))return;
   if(action!=='status'&&!confirm(labels[action]+' · '+snapshot.title+' ?'))return
+  publicationBusy44.add(slot);
   const buttons=box.querySelectorAll('button')
   buttons.forEach(b=>b.disabled=true)
   feedback.textContent=rt('サーバーに確認中…','Checking server…','正在確認…','Vérification…','Consultando…')
@@ -136,9 +140,11 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
    }
    if(action==='status'){
     const message=rt('公開状況を確認しました','Publication status checked','已確認發布狀態','Publication vérifiée','Publicación comprobada')+' · '+new Date().toLocaleTimeString(G.lang);
+    publicationChecks44.set(slot,{at:Date.now(),ok:true});
     publicationFeedback42.set(slot,message);
     feedback.textContent=message;
    }
+   if(action!=='status'){publicationChecks44.set(slot,{at:Date.now(),ok:true});publicationFeedback42.set(slot,rt('サーバー更新済み','Server updated','伺服器已更新','Serveur mis à jour','Servidor actualizado')+' · '+new Date().toLocaleTimeString(G.lang));}
    if(box.isConnected){
     // Refresh only the sharing panel; keep the surrounding screen and scroll position.
     const replacement=document.createElement("section");
@@ -148,7 +154,10 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
   }catch(e){
    feedback.textContent=rt('送信を確認できません','Publication unconfirmed','無法確認發布','Envoi non confirmé','Envío sin confirmar')+' · '+e.message
    publicationFeedback42.set(slot,feedback.textContent)
+   publicationChecks44.set(slot,{at:Date.now(),ok:false});
+   retry.hidden=false;
   }finally{
+   publicationBusy44.delete(slot);
    buttons.forEach(b=>b.disabled=false)
   }
  }
@@ -161,7 +170,7 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
  manage.append(summary)
  manage.hidden=true
  if(configured){
-  for(const action of ["publish","status","pause","finish","delete"]){
+  for(const action of ["publish","pause","finish","delete"]){
    if(!published&&!['publish','status'].includes(action))continue
    if(published&&state.expires<=Date.now()&&!['status','delete'].includes(action))continue
    if(!snapshot.categories.length&&['publish','finish'].includes(action))continue
@@ -171,6 +180,9 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
    else {manage.hidden=false;manage.append(b)}
   }
  }
+ const retry=button(rt('再確認','Retry check','重新確認','Réessayer','Reintentar'),()=>send('status'));
+ retry.hidden=!configured||!publicationChecks44.has(slot)||publicationChecks44.get(slot).ok;
+ actions.append(retry);
  const main=document.createElement('div')
  main.className='sharePrimary'
  main.append(...box.children)
@@ -217,4 +229,9 @@ async function startSharing(box=document.querySelector('#shareBox'),detached=fal
   Results.render(preview,snapshot,G.lang)
  }
  else add('p',TABS()[0]+' · 0')
+ // Check automatically on entry; never recursively check a detached refresh.
+ if(configured && !detached && published && !publicationBusy44.has(slot)){
+  const last=publicationChecks44.get(slot);
+  if(!last || Date.now()-last.at>15000) void send('status');
+ }
 }
