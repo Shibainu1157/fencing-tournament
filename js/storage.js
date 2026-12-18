@@ -58,6 +58,9 @@ function show36() {
 function rescue36() {
   try {
     captureAudit();
+    if (blocked36) {
+      dlFile('FTM_original_storage_' + Date.now() + '.json', JSON.stringify({currentRaw: lastWritten, libraryRaw: libRaw36}), 'application/json');
+    }
     dlFile((G.title || 'FTM') + '_emergency_' + Date.now() + '.json', JSON.stringify(G), 'application/json');
   } catch {
     alert(tx36('disk'));
@@ -78,13 +81,13 @@ function loadG() {
     if (lastWritten !== null) g = event36(read36(lastWritten));
   } catch (e) {
     blocked36 = true;
-    fail36('corrupt', why(e));
+    fail36('corrupt', why(e) + ' · ' + (e?.message || ''));
   }
   try {
     if (libRaw36 !== null) LIB = library36(read36(libRaw36));
   } catch (e) {
     blocked36 = true;
-    fail36('corrupt', tx36('library') + ' · ' + why(e));
+    fail36('corrupt', tx36('library') + ' · ' + why(e) + ' · ' + (e?.message || ''));
   }
   return g;
 }

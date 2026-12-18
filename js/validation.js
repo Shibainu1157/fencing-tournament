@@ -300,6 +300,11 @@ function event36(g) {
   countLimit(g.audit.length, bounds.audit, 'audit');
   for (const [i, c] of g.cats.entries())
     try {
+      // Legacy v2 events used implicit limits (5 / 15). Only fill missing fields.
+      if (isObj(c)) {
+        if (c.poolMax === undefined) c.poolMax = 5;
+        if (c.deMax === undefined) c.deMax = 15;
+      }
       check36(c);
     } catch (e) {
       e.prefix = tx36('category') + ' ' + (i + 1) + ' · ';
