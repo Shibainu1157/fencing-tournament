@@ -190,70 +190,24 @@ function poolHTML(p) {
     pl = c.pools[p],
     bo = getBouts(pl.length),
     inf = c.pinfo[p] || {};
-  const head = `<h2>${L('プール', 'Pool ')}${p + 1}${L(' (' + pl.length + '人)', ' (' + pl.length + ')')}</h2><div class="row noprint"><label>${L('ピスト', 'Strip')} <input class="mi" value="${esc(inf.strip || '')}" oninput="pinf(${p},'strip',this.value)"></label><label>${L('審判', 'Referee')} <input class="mi" style="width:9em" value="${esc(inf.ref || '')}" oninput="pinf(${p},'ref',this.value)"></label></div><div class="chipk">${pl.map((id, i) => `<span>${i + 1}. ${esc(pn(id))}${stBadge(c.pst[id] || '')}${clubOf(id) ? ` <small>(${esc(clubOf(id))})</small>` : ''}</span>`).join('')}</div>`;
+  const title = `<h2>${L('プール', 'Pool ')}${p + 1}${L(' (' + pl.length + '人)', ' (' + pl.length + ')')}</h2>`;
+  const meta = `<div class="row noprint"><label>${L('ピスト', 'Strip')} <input class="mi" value="${esc(inf.strip || '')}" oninput="pinf(${p},'strip',this.value)"></label><label>${PoolGrid.tr('time', G.lang)} <input type="time" value="${esc(inf.time || '')}" onchange="pinf(${p},'time',this.value)"></label><label>${L('審判', 'Referee')} <input class="mi" style="width:9em" value="${esc(inf.ref || '')}" oninput="pinf(${p},'ref',this.value)"></label></div>`;
+  const chips = `<div class="chipk">${pl.map((id, i) => `<span>${i + 1}. ${esc(pn(id))}${stBadge(c.pst[id] || '')}${clubOf(id) ? ` <small>(${esc(clubOf(id))})</small>` : ''}</span>`).join('')}</div>`;
   const body =
-    G.pv === 'mx'
-      ? `<div id="ps${p}">${matrixHTML(p)}</div>`
-      : bo.map(([a, b], i) => boutHTML(p, a, b, i)).join('') +
-        `<div class="tw" id="ps${p}">${stHTML(p)}</div>`;
-  return `<section>${head}${poolTools(p)}${body}</section>`;
+    G.pv !== 'in'
+      ? `<div id="ps${p}">${hostGrid(p)}</div><div id="pgEditor${p}"></div>`
+      : bo.map(([a, b], i) => boutHTML(p, a, b, i)).join('') + `<div id="ps${p}">${stHTML(p)}</div>`;
+  return `<section data-host-pool="${p}">${G.pv === 'in' ? title + meta + chips + poolTools(p) + body : body + meta + poolTools(p)}</section>`;
 }
 function pinf(p, k, v) {
-  return qSet('P' + p, k, v);
-}
-function bkey(p, i, j) {
-  const ex = getBouts(C().pools[p].length).some(([a, b]) => a === i && b === j);
-  return ex ? { key: p + ':' + i + '-' + j, flip: false } : { key: p + ':' + j + '-' + i, flip: true };
+  const ok = qSet('P' + p, k, v);
+  if (ok !== false && G.pv !== 'in') refreshSheet(p);
+  return ok;
 }
 function matrixHTML(p, blank) {
-  const c = C(),
-    pl = c.pools[p],
-    n = pl.length,
-    st = poolStats(p),
-    rk = [...st.rows].sort(cmpS);
-  let h = `<div class="tw"><table class="tbl mx"><tr><th>#</th><th class="l">${PL()}</th>${pl.map((_, j) => `<th>${j + 1}</th>`).join('')}<th>V</th><th>${L('試合', 'M')}</th><th>${L('勝率', 'V/M')}</th><th>${L('得点', 'TS')}</th><th>${L('失点', 'TR')}</th><th>${L('得失点', 'Ind')}</th><th>${L('順位', 'Rank')}</th></tr>`;
-  pl.forEach((id, i) => {
-    h += `<tr class="${blank ? 'bl' : ''}"><td>${i + 1}</td><td class="l">${esc(pn(id))}${stBadge(c.pst[id] || '')}</td>`;
-    for (let j = 0; j < n; j++) {
-      if (i === j) {
-        h += '<td class="dg"></td>';
-        continue;
-      }
-      let txt = '';
-      if (!blank) {
-        const k = bkey(p, i + 1, j + 1),
-          ab = k.key.split(':')[1].split('-').map(Number),
-          au = autoRes(p, ab[0], ab[1]),
-          o = poolOutcome(k.key);
-        if (au && au.t === 'void') txt = '—';
-        else if (o) {
-          if (o.w < 0) txt = '?';
-          else {
-            const mine = k.flip ? o.y : o.x,
-              win = (k.flip ? 1 : 0) === o.w;
-            txt = (win ? 'V' : '') + mine;
-          }
-        } else if (au) {
-          if (au.t === 'skip') txt = '—';
-          else {
-            const mine = k.flip ? au.y : au.x,
-              win = (k.flip ? 1 : 0) === au.w;
-            txt = (win ? 'V' : '') + mine;
-          }
-        }
-      }
-      h += `<td>${txt}</td>`;
-    }
-    const r = st.rows[i];
-    h += blank
-      ? '<td></td>'.repeat(7)
-      : `<td>${r.V}</td><td>${r.M}</td><td>${r.ratio.toFixed(2)}</td><td>${r.TS}</td><td>${r.TR}</td><td>${r.ind > 0 ? '+' : ''}${r.ind}</td><td><b>${rk.indexOf(r) + 1}</b></td>`;
-    h += '</tr>';
-  });
-  return (
-    h +
-    `</table></div>${blank ? '' : `<small>${L('V=勝ち(数字は自分の得点)/ ?=同点で勝者未選択', 'V = win (number is own score) / ? = tie without a chosen winner')}</small>`}`
-  );
+  if (!blank) return hostGrid(p);
+  const pl = C().pools[p];
+  return `<div class="tw"><table class="tbl mx"><tr><th>#</th><th class="l">${PL()}</th>${pl.map((_, j) => '<th>' + (j + 1) + '</th>').join('')}<th>V</th><th>M</th><th>V/M</th><th>TS</th><th>TR</th><th>Ind</th><th>#</th></tr>${pl.map((id, i) => `<tr class="bl"><td>${i + 1}</td><td class="l">${esc(pn(id))}<br>${esc(clubOf(id))}</td>${pl.map((_, j) => (i === j ? '<td class="dg"></td>' : '<td></td>')).join('')}${'<td></td>'.repeat(7)}</tr>`).join('')}</table></div>`;
 }
 function lockBar(T) {
   const c = C(),
@@ -363,6 +317,7 @@ function setLock(v) {
   }
   C().poolChecks = {};
   C().locked = v;
+  if (v) G.pv = 'mx';
   delete C().visitedDraw;
   save();
   resetHist();
@@ -387,7 +342,18 @@ function updProg() {
   if (e) e.innerHTML = progHTML();
 }
 function viewBar() {
-  return `<div class="row noprint"><button class="btn sm ${G.pv === 'mx' ? 's' : ''}" onclick="setPV('in')">${L('入力画面', 'Entry')}</button><button class="btn sm ${G.pv === 'mx' ? '' : 's'}" onclick="setPV('mx')">${L('表形式(プール記録表)', 'Sheet view')}</button></div>`;
+  const t = (k) => PoolGrid.tr(k, G.lang);
+  return `<div class="row noprint">${[
+    ['in', 'order'],
+    ['mx', 'grid'],
+    ['stand', 'stand'],
+  ]
+    .map(
+      ([v, k]) => `<button class="btn sm ${G.pv === v ? '' : 's'}" onclick="setPV('${v}')">${t(k)}</button>`,
+    )
+    .join(
+      '',
+    )}<button class="btn sm s" onclick="printReport(1)">${t('all')}</button></div><div class="row noprint"><input type="search" id="pgSearch" style="width:min(100%,360px)" placeholder="${t('search')}" oninput="filterGrids()"><span id="pgNone" hidden>${t('none')}</span></div>`;
 }
 function setPV(v) {
   G.pv = v;
@@ -471,7 +437,7 @@ function sp(p, a, b, i, val) {
   c.ps[k] = v;
   save();
   refBout(p, a, b);
-  $('#ps' + p).innerHTML = stHTML(p);
+  refreshSheet(p);
   updPoolWarn();
   updProg();
 }
@@ -484,7 +450,7 @@ function fp(p, a, b, f) {
   c.ps[k] = v;
   save();
   refBout(p, a, b);
-  $('#ps' + p).innerHTML = stHTML(p);
+  refreshSheet(p);
   updPoolWarn();
   updProg();
 }
@@ -506,7 +472,7 @@ function clrB(p, a, b) {
     }
   });
   refBout(p, a, b);
-  $('#ps' + p).innerHTML = stHTML(p);
+  refreshSheet(p);
   updPoolWarn();
   updProg();
 }
@@ -519,17 +485,5 @@ function refBout(p, a, b) {
   if (w) w.innerHTML = boutNote(p, a, b);
 }
 function stHTML(p) {
-  const { rows, done, pend, total } = poolStats(p),
-    rk = [...rows].sort(cmpS);
-  return (
-    `<table class="tbl"><tr><th>No</th><th class="l">${NM()}</th><th>V</th><th>${L('試合', 'M')}</th><th>${L('勝率', 'V/M')}</th><th>${L('得点', 'TS')}</th><th>${L('失点', 'TR')}</th><th>${L('得失点', 'Ind')}</th><th>${L('順位', 'Rank')}</th></tr>` +
-    rows
-      .map(
-        (r) =>
-          `<tr><td>${r.k}</td><td class="l">${esc(pn(r.id))}${stBadge(r.st)}</td><td>${r.V}</td><td>${r.M}</td><td>${r.ratio.toFixed(2)}</td><td>${r.TS}</td><td>${r.TR}</td><td>${r.ind > 0 ? '+' : ''}${r.ind}</td><td><b>${rk.indexOf(r) + 1}</b></td></tr>`,
-      )
-      .join('') +
-    `</table><small>${done}/${total}${L(' 試合入力済み', ' bouts counted')}${pend ? L(`(同点・勝者未選択 ${pend} 件)`, ` (${pend} tie(s) need a winner)`) : ''}</small>`
-  );
+  return PoolGrid.table(gridData(p), G.lang, 'stand');
 }
-/* ---------- 3 bracket ---------- */

@@ -12,7 +12,7 @@ function publicSnapshot(){
    G.cur=index
    const name=i=>c.players[i]?.name||'—'
    const entries=c.players.map((p,i)=>[p.name,p.club||'',c.pools.findIndex(ids=>ids.includes(i))+1||'—'])
-   const pool=exportRows('pool-results',index).slice(1).map(r=>[r[2],r[10],r[4],r[5]+' – '+r[6],r[7],r[8]||r[9]])
+   const groups=c.pools.length?gridGroups():[]
    const ranks=c.pools.length?qualData().rows.map(r=>[r.rank,name(r.id),r.status,r.V+'/'+r.M,(100*r.ratio).toFixed(1),r.TS,r.TR,r.ind]):[]
    const totals=poolTotals()
    const progress=c.pools.length?[TABS()[1]+' '+totals.done+'/'+totals.total]:[]
@@ -27,7 +27,7 @@ function publicSnapshot(){
     })
     final=finalList(d).map(x=>[x.label,name(x.r.id),clubOf(x.r.id)])
    }
-   categories.push({name:catName(c,index),progress:progress.join(' · '),locked:c.dlock,tables:[entries,pool,ranks,bracket,final]})
+   categories.push({name:catName(c,index),progress:progress.join(' · '),locked:c.dlock,groups,tables:[entries,[],ranks,bracket,final]})
   })
   return {title:G.title||L('フェンシング大会','Fencing tournament'),categories}
  }finally{G.cur=saved}

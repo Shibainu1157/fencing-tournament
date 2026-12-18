@@ -11,7 +11,7 @@ function report(k, p) {
   try {
     const c = C(),
       head = `<h1 class="ph">${esc(G.title) || L('フェンシング大会', 'Fencing tournament')} — ${esc(catName(c, G.cur))}</h1><small>${esc(G.date || new Date().toLocaleDateString())}</small>`;
-    const sheet = (name, h) => `<article>${head}<h2>${name}</h2>${h}</article>`;
+    const sheet = (name, h) => `<article>${head}${name ? '<h2>' + name + '</h2>' : ''}${h}</article>`;
     const list = c.roster.filter((r) => r.name.trim());
     if (k === 9 || (k === 0 && !c.players.length))
       return sheet(
@@ -32,22 +32,7 @@ function report(k, p) {
     if (k === 1 && c.pools.length)
       return c.pools
         .map((_, i) => {
-          const inf = c.pinfo[i] || {};
-          return p != null && p !== i
-            ? ''
-            : sheet(
-                L('プール', 'Pool ') +
-                  (i + 1) +
-                  ' · ' +
-                  L('ピスト', 'Strip') +
-                  ' ' +
-                  esc(inf.strip || '—') +
-                  ' · ' +
-                  L('審判', 'Referee') +
-                  ' ' +
-                  esc(inf.ref || '—'),
-                matrixHTML(i),
-              );
+          return p != null && p !== i ? '' : sheet('', matrixHTML(i));
         })
         .join('');
     if (!c.pools.length && !c.noPool) return report(0);

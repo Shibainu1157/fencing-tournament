@@ -98,7 +98,7 @@ function norm(g) {
   g.paper = ['a4p', 'a4l', 'a3p', 'a3l'].includes(g.paper) ? g.paper : 'a4p';
   g.lang = ['en', 'ja', 'zh-TW', 'fr', 'es'].includes(g.lang) ? g.lang : 'ja';
   g.tab = Math.min(9, Math.max(0, Math.trunc(+g.tab) || 0));
-  g.pv = g.pv === 'mx' ? 'mx' : 'in';
+  g.pv = ['mx', 'stand'].includes(g.pv) ? g.pv : 'in';
   g.meta = !!g.meta;
   if (!g.tid || typeof g.tid !== 'string') g.tid = uid();
   g.date = typeof g.date === 'string' ? g.date : '';

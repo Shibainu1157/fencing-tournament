@@ -21,7 +21,7 @@ function qItems() {
       st: inf.st || '',
       strip: inf.strip || '',
       ref: inf.ref || '',
-      time: '',
+      time: inf.time || '',
       title: L('プール', 'Pool ') + (p + 1),
       names: pl.map(pn),
       prog: s.done + '/' + s.total,
@@ -67,7 +67,7 @@ function qCard(x) {
     x.st === 'running'
       ? `<button class="btn sm s" onclick="qSt('${x.key}','')">${L('待機に戻す', 'Back to waiting')}</button>`
       : `<button class="btn sm" onclick="qSt('${x.key}','running')">${L('試合開始', 'Start')}</button>`;
-  return `<div class="qi ${x.st || 'wait'}"><div class="qh"><b>${esc(x.title)}</b><span class="pg ${x.st === 'running' ? 'ok' : ''}">${stl}</span></div><div class="qw">${whoText(x)}</div><div class="row" style="margin:6px 0 0">${sel}<input class="mi mref" placeholder="${L('審判', 'Referee')}" value="${esc(x.ref)}" oninput="qSet('${x.key}','ref',this.value)">${x.t === 'de' ? `<input type="time" class="mi mtime" value="${esc(x.time)}" oninput="qSet('${x.key}','time',this.value)">` : ''}</div>${score}<div class="row" style="margin:8px 0 0">${btns}</div></div>`;
+  return `<div class="qi ${x.st || 'wait'}"><div class="qh"><b>${esc(x.title)}</b><span class="pg ${x.st === 'running' ? 'ok' : ''}">${stl}</span></div><div class="qw">${whoText(x)}</div><div class="row" style="margin:6px 0 0">${sel}<input class="mi mref" placeholder="${L('審判', 'Referee')}" value="${esc(x.ref)}" oninput="qSet('${x.key}','ref',this.value)"><input type="time" class="mi mtime" value="${esc(x.time)}" oninput="qSet('${x.key}','time',this.value)"></div>${score}<div class="row" style="margin:8px 0 0">${btns}</div></div>`;
 }
 function qDone(x) {
   const v = x.t === 'de' ? deVal(x.key, x.m.a, x.m.b) : null;

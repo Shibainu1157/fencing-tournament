@@ -451,7 +451,7 @@ function initialEvent() {
         poolChecks: {},
       },
     ],
-    pv: 'in',
+    pv: 'mx',
     meta: false,
     dirtySince: 0,
     backupStage: '',
