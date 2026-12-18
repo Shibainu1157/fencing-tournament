@@ -300,10 +300,23 @@ function event36(g) {
   countLimit(g.audit.length, bounds.audit, 'audit');
   for (const [i, c] of g.cats.entries())
     try {
-      // Legacy v2 events used implicit limits (5 / 15). Only fill missing fields.
+      // Legacy settings may be absent, null, zero or serialized as strings.
+      // Preserve valid explicit limits; infer only when no usable limit exists.
       if (isObj(c)) {
-        if (c.poolMax === undefined) c.poolMax = 5;
-        if (c.deMax === undefined) c.deMax = 15;
+        for (const [key, stage, fallback] of [['poolMax', 'ps', 5], ['deMax', 'de', 15]]) {
+          const raw = c[key];
+          if (typeof raw === 'string' && /^\d+$/.test(raw.trim()) && +raw >= 1 && +raw <= 99) {
+            c[key] = +raw;
+          } else if (!Number.isInteger(raw) || raw < 1 || raw > 99) {
+            let observed = 0;
+            if (isObj(c[stage])) for (const v of Object.values(c[stage])) {
+              if (Array.isArray(v)) for (const score of v.slice(0, 2)) {
+                if (typeof score === 'string' && /^(0|[1-9][0-9]?)$/.test(score)) observed = Math.max(observed, +score);
+              }
+            }
+            c[key] = Math.max(fallback, observed);
+          }
+        }
       }
       check36(c);
     } catch (e) {
