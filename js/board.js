@@ -12,7 +12,8 @@ function boardHTML(kind) {
   return `<div class="bigtbl">${finalTable(deData()).html}</div>`;
 }
 function boardHead(close) {
-  return `<div class="bdh"><b>${esc(G.title || '')} ${esc(catName(C(), G.cur))}</b><span><button class="btn sm s" onclick="fsBoard()" aria-label="fullscreen">⛶</button>${close ? `<button class="btn sm" onclick="closeBoard()">${L('閉じる', 'Close')}</button>` : `<button class="btn sm" onclick="location.hash=''">${L('管理画面へ戻る', 'Back to management')}</button>`}</span></div>`;
+  if (isDemo) updateDemoNotice();
+  return `<div class="bdh"><b>${isDemo ? '<span class="demo-badge">DEMO</span> ' : ''}${esc(G.title || '')} ${esc(catName(C(), G.cur))}</b><span><button class="btn sm s" onclick="fsBoard()" aria-label="fullscreen">⛶</button>${close ? `<button class="btn sm" onclick="closeBoard()">${L('閉じる', 'Close')}</button>` : `<button class="btn sm" onclick="location.hash=''">${L('管理画面へ戻る', 'Back to management')}</button>`}</span></div>`;
 }
 function fitBoard() {
   const e = document.querySelector('.bdb .br'),

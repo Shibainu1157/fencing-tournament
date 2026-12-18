@@ -851,6 +851,13 @@ if (!lang.value) lang.value = 'en';
 function paint() {
   const l = lang.value;
   document.documentElement.lang = l;
+  document.querySelector('#demoNoticeText').textContent = {
+    ja: 'サンプル結果・架空の大会',
+    en: 'Sample results · Fictional tournament',
+    'zh-TW': '示範賽果・虛構賽事',
+    fr: 'Résultats de démonstration · Tournoi fictif',
+    es: 'Resultados de ejemplo · Torneo ficticio',
+  }[l];
   const back = document.querySelector('#backDemo');
   back.href = 'demo.html?lang=' + l;
   back.textContent =

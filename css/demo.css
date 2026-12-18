@@ -3,3 +3,119 @@
 .backupSlot {
   display: none !important;
 }
+
+/* Demo-only identity. Kept outside the application renderer. */
+.demo-notice {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: #fff0c9;
+  color: #713a0a;
+  border-bottom: 1px solid #e2ae50;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.demo-badge {
+  display: inline-block;
+  flex: none;
+  background: #a34705;
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font:
+    800 11px/1.3 system-ui,
+    sans-serif;
+  letter-spacing: 0.07em;
+  vertical-align: middle;
+}
+.demo-app nav#mainNav {
+  top: var(--demo-notice-height, 36px);
+}
+.demo-actions {
+  background: #fffaec;
+  color: #713a0a;
+  border-bottom: 1px solid #edcf98;
+  padding: 8px 16px 12px;
+  text-align: center;
+}
+.demo-actions p {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: center;
+  align-items: center;
+}
+.demo-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #713a0a;
+  font-weight: 650;
+  font-size: 13px;
+}
+.demo-links .demo-launch {
+  background: #173b67;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+@media print {
+  .demo-notice,
+  .demo-sample header,
+  .demo-sample #language,
+  .demo-sample #backDemo,
+  .demo-sample #results button,
+  .demo-sample #results input {
+    display: none !important;
+  }
+  .demo-app #pa::before,
+  body.demo-sample::before {
+    content: 'DEMO';
+    position: fixed;
+    top: 43%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    color: #666;
+    opacity: 0.22;
+    font:
+      800 80pt/1 system-ui,
+      sans-serif;
+    letter-spacing: 0.12em;
+    z-index: 999;
+    pointer-events: none;
+  }
+  @page {
+    @top-center {
+      content: 'DEMO / SAMPLE';
+      font-size: 9pt;
+      font-weight: bold;
+      color: #555;
+    }
+  }
+}
+
+/* The relay editor appears above the sticky banner. Mark it too. */
+.demo-app #tsm .mbox h3::before {
+  content: 'DEMO';
+  display: inline-block;
+  margin-inline-end: 8px;
+  background: #a34705;
+  color: #fff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font: 800 11px/1.3 system-ui, sans-serif;
+  letter-spacing: .07em;
+  vertical-align: middle;
+}

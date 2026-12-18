@@ -464,13 +464,41 @@ function sampleQR() {
   const qr = qrcode(0, 'M');
   qr.addData(new URL(demoLink(), location.href).href);
   qr.make();
-  return `<section style="text-align:center"><h2>DEMO · QR</h2><a class="btn" target="_blank" rel="noopener" href="${demoLink()}">${safetyText('観客用の結果を見る', 'See the spectator view', '查看觀眾版賽果', 'Voir les résultats côté public', 'Ver resultados como espectador')} ↗</a><p>${safetyText('固定の見本です。デモでの編集は公開されません。', 'Fixed example. Demo edits are never published.', '固定範例，不會發布示範賽的變更。', 'Exemple fixe. Aucune modification de la démo n’est publiée.', 'Ejemplo fijo. No se publican los cambios de la demo.')}</p><div style="max-width:285px;margin:auto">${qr.createSvgTag({ scalable: true })}</div></section>`;
+  return `<section style="text-align:center"><h2><span class="demo-badge">DEMO</span> ${safetyText('結果共有の見本', 'Sample results sharing', '賽果分享範例', 'Exemple de partage des résultats', 'Ejemplo de publicación de resultados')}</h2><a class="btn" target="_blank" rel="noopener" href="${demoLink()}">${safetyText('観客用の結果を見る', 'See the spectator view', '查看觀眾版賽果', 'Voir les résultats côté public', 'Ver resultados como espectador')} ↗</a><p>${safetyText('固定の見本です。デモでの編集は公開されません。', 'Fixed example. Demo edits are never published.', '固定範例，不會發布示範賽的變更。', 'Exemple fixe. Aucune modification de la démo n’est publiée.', 'Ejemplo fijo. No se publican los cambios de la demo.')}</p><div style="max-width:285px;margin:auto">${qr.createSvgTag({ scalable: true })}</div></section>`;
 }
 function topbar() {
-  return `<div class="noprint" style="padding:12px;background:#c6fff0;color:#113853;text-align:center;font-size:14px;line-height:1.8"><strong>DEMO</strong> · ${safetyText('架空の24人・4プール。変更は保存されず、再読み込みで最初に戻ります。', '24 fictional fencers, 4 pools. Changes reset on reload.', '24 位虛構選手，4 組。重新整理後會還原，變更不儲存。', '24 tireurs fictifs, 4 poules. Les modifications sont perdues au rechargement.', '24 tiradores ficticios, 4 poules. Al recargar se descartan los cambios.')}<br><a href="${demoLink()}" target="_blank" rel="noopener">${safetyText('観客用の結果を見る', 'See the spectator view', '查看觀眾版賽果', 'Voir les résultats côté public', 'Ver resultados como espectador')} ↗</a>　<a href="demo.html?lang=${G.lang}">${safetyText('リセット', 'Reset', '重設', 'Réinitialiser', 'Reiniciar')}</a>　<a href="index.html?lang=${G.lang}">${safetyText('ホームへ', 'Home', '首頁', 'Accueil', 'Inicio')}</a></div><header class="app-masthead"><div class="top"><div class="brand"><span class="brand-mark">${uiIcon('brand')}</span><div class="brand-copy"><span class="brand-kicker">FENCING TOURNAMENT MANAGER · v2026.12.18.1</span><b class="brand-title">${esc(G.title) || L('フェンシング大会運営', 'Fencing Tournament')}</b>${G.date ? `<span class="brand-date">${esc(G.date)}</span>` : ''}</div></div><a class="manual-access noprint" style="text-decoration:none;white-space:nowrap;flex:none;color:white;background:#2055ac;border:1px solid #8cb3ea;font-size:13px;font-weight:700;border-radius:8px;padding:9px 12px" href="manuals/index.html" target="_blank" rel="noopener">${safetyText('マニュアル', 'Manual', '使用手冊', 'Guide', 'Manual')}</a><div class="top-tools"><span id="st" style="display:none!important" hidden></span><button class="btn sm s noprint" id="undo" onclick="undo()" ${H.undo.length && !dk() ? '' : 'disabled'} aria-label="${L('元に戻す', 'Undo')}" title="${L('元に戻す', 'Undo')}">${uiIcon('undo')}</button><button class="btn sm s noprint" id="redo" onclick="redo()" ${H.redo.length && !dk() ? '' : 'disabled'} aria-label="${L('やり直す', 'Redo')}" title="${L('やり直す', 'Redo')}">${uiIcon('redo')}</button><select class="noprint langpick" aria-label="Language" onchange="setLang(this.value)"><option value="en" ${G.lang === 'en' ? 'selected' : ''}>English</option><option value="ja" ${G.lang === 'ja' ? 'selected' : ''}>日本語</option><option value="zh-TW" ${G.lang === 'zh-TW' ? 'selected' : ''}>繁體中文</option><option value="fr" ${G.lang === 'fr' ? 'selected' : ''}>Français</option><option value="es" ${G.lang === 'es' ? 'selected' : ''}>Español</option></select></div></div></header>`;
+  updateDemoNotice();
+  return `<div class="demo-actions noprint">
+    <p>${safetyText('架空の大会です。自由に操作できます。再読み込みで元の状態に戻ります。', 'This is a fictional tournament. Try any feature. Reloading resets the demo.', '這是虛構賽事，可自由操作。重新整理後會還原。', 'Ce tournoi est fictif. Essayez librement les fonctions. Recharger la page réinitialise la démo.', 'Este torneo es ficticio. Prueba las funciones libremente. Al recargar se restablece la demo.')}</p>
+    <div class="demo-links">
+      <a class="demo-launch" href="app.html?lang=${G.lang}" target="_blank" rel="noopener">${safetyText('通常版で大会を開始する', 'Start a real tournament', '使用正式版開始比賽', 'Démarrer un vrai tournoi', 'Iniciar un torneo real')} ↗</a>
+      <a href="${demoLink()}" target="_blank" rel="noopener">${safetyText('観客用の結果を見る', 'See sample results', '查看示範賽果', 'Voir les résultats de démonstration', 'Ver resultados de ejemplo')} ↗</a>
+      <a href="demo.html?lang=${G.lang}">${safetyText('リセット', 'Reset', '重設', 'Réinitialiser', 'Reiniciar')}</a>
+      <a href="index.html?lang=${G.lang}">${safetyText('ホームへ', 'Home', '首頁', 'Accueil', 'Inicio')}</a>
+    </div>
+  </div><header class="app-masthead"><div class="top"><div class="brand"><span class="brand-mark">${uiIcon('brand')}</span><div class="brand-copy"><span class="brand-kicker">FENCING TOURNAMENT MANAGER <span class="demo-badge">DEMO</span></span><b class="brand-title">${esc(G.title) || L('フェンシング大会運営', 'Fencing Tournament')}</b>${G.date ? `<span class="brand-date">${esc(G.date)}</span>` : ''}</div></div><a class="manual-access noprint" style="text-decoration:none;white-space:nowrap;flex:none;color:white;background:#2055ac;border:1px solid #8cb3ea;font-size:13px;font-weight:700;border-radius:8px;padding:9px 12px" href="manuals/index.html" target="_blank" rel="noopener">${safetyText('マニュアル', 'Manual', '使用手冊', 'Guide', 'Manual')}</a><div class="top-tools"><span id="st" style="display:none!important" hidden></span><button class="btn sm s noprint" id="undo" onclick="undo()" ${H.undo.length && !dk() ? '' : 'disabled'} aria-label="${L('元に戻す', 'Undo')}" title="${L('元に戻す', 'Undo')}">${uiIcon('undo')}</button><button class="btn sm s noprint" id="redo" onclick="redo()" ${H.redo.length && !dk() ? '' : 'disabled'} aria-label="${L('やり直す', 'Redo')}" title="${L('やり直す', 'Redo')}">${uiIcon('redo')}</button><select class="noprint langpick" aria-label="Language" onchange="setLang(this.value)"><option value="en" ${G.lang === 'en' ? 'selected' : ''}>English</option><option value="ja" ${G.lang === 'ja' ? 'selected' : ''}>日本語</option><option value="zh-TW" ${G.lang === 'zh-TW' ? 'selected' : ''}>繁體中文</option><option value="fr" ${G.lang === 'fr' ? 'selected' : ''}>Français</option><option value="es" ${G.lang === 'es' ? 'selected' : ''}>Español</option></select></div></div></header>`;
 }
 function setLang(v) {
   history.replaceState(null, '', '?lang=' + encodeURIComponent(v));
   G.lang = v || 'en';
   render();
+}
+
+function updateDemoNotice() {
+  const notice = document.querySelector('#demoNoticeText');
+  if (!notice) return;
+  notice.textContent = safetyText(
+    '体験モード・変更は保存されません',
+    'Practice mode · Changes are not saved',
+    '體驗模式・變更不儲存',
+    'Mode démo · Modifications non enregistrées',
+    'Modo demo · Cambios no guardados',
+  );
+  document.documentElement.lang = G.lang;
+}
+const demoNotice = document.querySelector('#demoNotice');
+if (demoNotice && typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() =>
+    document.body.style.setProperty('--demo-notice-height', demoNotice.offsetHeight + 'px'),
+  ).observe(demoNotice);
 }
