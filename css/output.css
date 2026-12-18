@@ -1,0 +1,275 @@
+#outputHub [hidden] {
+  display: none !important;
+}
+#outputHub .methods {
+  display: flex;
+  gap: 5px;
+  background: var(--soft);
+  padding: 5px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.methods button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.methods button[aria-pressed='true'] {
+  background: #153a64;
+  color: #fff;
+}
+.methods small {
+  display: inline-block;
+  background: #a2efdb;
+  color: #11463c;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.manualPublish {
+  border: 1px solid #efd59a;
+  border-left: 5px solid #d88a08;
+  background: #fff8e8;
+  color: #703b09;
+  padding: 16px 20px;
+  border-radius: 10px;
+  line-height: 1.7;
+}
+.manualPublish strong {
+  display: block;
+  font-size: 16px;
+}
+.manualPublish div {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.manualPublish button {
+  font: inherit;
+  background: transparent;
+  color: #155490;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px;
+}
+#shareBox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 30%);
+  column-gap: 24px;
+  row-gap: 10px;
+  align-items: start;
+}
+#shareBox > * {
+  grid-column: 1;
+  min-width: 0;
+  margin: 0;
+}
+#shareBox .shareSide {
+  grid-column: 2;
+  grid-row: 1/12;
+  text-align: center;
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 14px;
+}
+#shareBox .shareSide img {
+  width: min(100%, 244px);
+  margin: 0 auto 10px;
+}
+#shareBox .shareSide a {
+  font-size: 13px;
+  text-decoration: underline;
+  color: var(--ac);
+  margin: 6px auto;
+}
+#shareBox .wide {
+  grid-column: 1/-1;
+}
+#shareBox .publishActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#shareBox .publishActions .btn:first-child {
+  font-size: 16px;
+  padding: 13px 24px;
+}
+#shareBox .shareAdmin {
+  border-top: 1px solid var(--bd);
+  padding-top: 10px;
+}
+.shareAdmin summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 6px;
+}
+#shareBox .confirmState {
+  color: #116041;
+  background: #ddf7eb;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+#outputHub .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#outputHub #expreview {
+  width: 100%;
+  font-family: monospace;
+  white-space: pre;
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  #shareBox {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  #shareBox .shareSide img {
+    max-width: 210px;
+  }
+  #outputHub .methods button {
+    font-size: 13px;
+    padding: 5px 2px;
+  }
+  .manualPublish {
+    padding: 12px;
+  }
+  .manualPublish strong {
+    font-size: 15px;
+  }
+  #outputHub .row > * {
+    max-width: 100%;
+  }
+  #outputHub select {
+    max-width: 100%;
+  }
+}
+#shareBox .shareSide {
+  grid-row: 1;
+}
+.sharePrimary > p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.sharePrimary > p:empty {
+  display: none;
+}
+.sharePrimary .publishActions {
+  margin: 14px 0;
+}
+#shareBox .wide {
+  margin-top: 12px;
+}
+#outputHub {
+  scroll-margin-top: 70px;
+}
+#outputHub #shareBox {
+  margin-top: 14px;
+}
+
+.ftm-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.ftm-home,
+.ftm-links .manual-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.ftm-home {
+  border: 1px solid #ffffff80;
+  color: white;
+  background: transparent;
+  text-decoration: none;
+  font:
+    600 13px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  padding: 0 12px;
+  gap: 7px;
+  border-radius: 8px;
+}
+.ftm-home:hover,
+.ftm-home:focus-visible {
+  background: #ffffff1c;
+  border-color: #fff;
+  color: white;
+}
+.ftm-home:focus-visible {
+  outline: 3px solid #77efce;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .top .brand {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .ftm-home {
+    width: 44px;
+    padding: 0;
+  }
+  .ftm-home,
+  .ftm-links .manual-access {
+    min-height: 44px;
+  }
+  .ftm-home span {
+    display: none;
+  }
+  .ftm-home svg {
+    width: 21px;
+    height: 21px;
+  }
+  .ftm-links {
+    gap: 9px;
+  }
+  .top .brand-kicker {
+    letter-spacing: 0.04em;
+  }
+}
+@media (max-width: 490px) {
+  .top .brand-mark {
+    display: none;
+  }
+  .top .brand-title {
+    font-size: 14px;
+  }
+  .top .brand-kicker {
+    font-size: 9px;
+  }
+}
+@media (max-width: 365px) {
+  .top .brand {
+    flex-basis: 100%;
+  }
+  .top .brand-mark {
+    display: grid;
+  }
+}
+@media print {
+  .ftm-links,
+  .ftm-home {
+    display: none !important;
+  }
+}
