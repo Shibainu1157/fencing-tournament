@@ -1,3 +1,4 @@
+const publicationFeedback42 = new Map();
 function sharingTitle(){return rt('結果共有','Share results','分享賽果','Partage','Compartir')}
 function sharePanel(){
  setTimeout(startSharing,0)
@@ -91,7 +92,9 @@ async function startSharing(){
   ))
  }
  const feedback=add('p')
- feedback.role='status'
+ feedback.setAttribute('role','status')
+ feedback.setAttribute('aria-live','polite')
+ feedback.textContent=publicationFeedback42.get(slot)||''
  const configured=location.protocol!=='file:'&&window.FTM_API&&!FTM_API.includes('YOUR-SUBDOMAIN')
  if(!configured)feedback.textContent=rt('接続先を設定してください','Configure endpoint','請設定連線','Configurer le serveur','Configurar servidor')+' · config.js'
  const labels={
@@ -105,6 +108,8 @@ async function startSharing(){
   if(action!=='status'&&!confirm(labels[action]+' · '+snapshot.title+' ?'))return
   const buttons=box.querySelectorAll('button')
   buttons.forEach(b=>b.disabled=true)
+  feedback.textContent=rt('サーバーに確認中…','Checking server…','正在確認…','Vérification…','Consultando…')
+  publicationFeedback42.delete(slot)
   try{
    const payload=['publish','finish'].includes(action)?await Results.crypt(json,state.key,true):''
    const res=await fetch(FTM_API+'/'+id,{method:'POST',headers:{Authorization:'Bearer '+state.owner,'Content-Type':'application/json'},body:JSON.stringify({action,revision:state.revision,payload,until:publicationDeadline()}),signal:AbortSignal.timeout(20000)})
@@ -123,9 +128,16 @@ async function startSharing(){
     localStorage.setItem(slot,JSON.stringify(state))
     if(action==='pause')localStorage.removeItem('ftm-view-'+id)
    }
+   if(action==='status'){
+    const message=rt('公開状況を確認しました','Publication status checked','已確認發布狀態','Publication vérifiée','Publicación comprobada')+' · '+new Date().toLocaleTimeString(G.lang);
+    publicationFeedback42.set(slot,message);
+    feedback.textContent=message;
+   }
    if(box.isConnected)render()
   }catch(e){
    feedback.textContent=rt('送信を確認できません','Publication unconfirmed','無法確認發布','Envoi non confirmé','Envío sin confirmar')+' · '+e.message
+   publicationFeedback42.set(slot,feedback.textContent)
+  }finally{
    buttons.forEach(b=>b.disabled=false)
   }
  }
