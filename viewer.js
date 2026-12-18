@@ -2,6 +2,7 @@
 const [id,key]=location.hash.slice(1).split('.')
 const cache='ftm-view-'+id
 const language=document.querySelector('#language')
+const refreshIntervalMs = 3 * 60 * 1000
 const refresh=document.querySelector('#refresh')
 const output=document.querySelector('#results')
 const stamp=document.querySelector('#stamp')
@@ -29,7 +30,8 @@ function tick(){
  }
  const delay=Math.ceil((Number(localStorage.getItem(cache+'Next'))-Date.now())/1000)
  refresh.disabled=busy||delay>0
- refresh.textContent=tr(14)+(delay>0?' ('+delay+'s)':'')
+ const countdown = Math.floor(delay / 60) + ':' + String(delay % 60).padStart(2, '0')
+ refresh.textContent = tr(14) + (delay > 0 ? ' (' + countdown + ')' : '')
  message.textContent=error?tr(error):''
 }
 async function getResults(){
@@ -45,7 +47,7 @@ async function getResults(){
    }else if(!data)error=15
    return
   }
-  localStorage.setItem(cache+'Next',Date.now()+60000)
+  localStorage.setItem(cache+'Next',Date.now() + refreshIntervalMs)
   tick()
   const reader=localStorage.getItem('ftReader')||Results.random(16)
   localStorage.setItem('ftReader',reader)

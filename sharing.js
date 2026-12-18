@@ -66,12 +66,21 @@ async function startSharing(){
  if(published)add('p',Results.text(13,G.lang)+' '+date(state.updated)+' · '+Results.text(17,G.lang)+' '+date(state.expires))
  if(state.checksum!==checksum)add('p',rt('未公開の変更があります','Unpublished changes','尚有變更未發布','Modifications non publiées','Cambios sin publicar')).className='warn'
  add('p',rt('全カテゴリーの選手名・所属・試合結果をリンクを知る人に公開します。','Anyone with the link can view names, clubs and results across all categories.','持有連結者可查看所有組別的姓名、單位及賽果。','Le lien donne accès aux noms, clubs et résultats de toutes les catégories.','El enlace muestra nombres, clubes y resultados de todas las categorías.'))
- const until=state.expires>Date.now()?state.expires:Date.now()+864000000
- add('label',Results.text(17,G.lang)+' ')
- const expiry=add('input')
- expiry.type='datetime-local'
- expiry.max=new Date(Date.now()+31*86400000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)
- expiry.value=new Date(until-new Date(until).getTimezoneOffset()*60000).toISOString().slice(0,16)
+ const lifetimeMs = 3 * 24 * 60 * 60 * 1000
+ // Revisions retain the first publication deadline. Cap older, longer settings.
+ function publicationDeadline() {
+  const maximum = Date.now() + lifetimeMs
+  return published ? Math.min(state.expires, maximum) : maximum
+ }
+ if (!published || state.expires > Date.now() + lifetimeMs) {
+  add('p', rt(
+   '公開期限は初回公開から3日間です。更新しても延長されません。',
+   'Sharing expires 3 days after first publication. Updates keep the same deadline.',
+   '首次發布後 3 天到期，更新不延長期限。',
+   'Le partage expire 3 jours après la première publication, sans prolongation lors des mises à jour.',
+   'El enlace caduca 3 días después de la primera publicación. Las actualizaciones mantienen el plazo.'
+  ))
+ }
  const feedback=add('p')
  feedback.role='status'
  const configured=location.protocol!=='file:'&&window.FTM_API&&!FTM_API.includes('YOUR-SUBDOMAIN')
@@ -89,7 +98,7 @@ async function startSharing(){
   buttons.forEach(b=>b.disabled=true)
   try{
    const payload=['publish','finish'].includes(action)?await Results.crypt(json,state.key,true):''
-   const res=await fetch(FTM_API+'/'+id,{method:'POST',headers:{Authorization:'Bearer '+state.owner,'Content-Type':'application/json'},body:JSON.stringify({action,revision:state.revision,payload,until:new Date(expiry.value).getTime()}),signal:AbortSignal.timeout(20000)})
+   const res=await fetch(FTM_API+'/'+id,{method:'POST',headers:{Authorization:'Bearer '+state.owner,'Content-Type':'application/json'},body:JSON.stringify({action,revision:state.revision,payload,until:publicationDeadline()}),signal:AbortSignal.timeout(20000)})
    if(!res.ok)throw Error(res.status===429?'30s · '+Results.text(21,G.lang):'HTTP '+res.status)
    const result=await res.json()
    if(action==='status'){
@@ -134,7 +143,22 @@ async function startSharing(){
  const img=add('img')
  img.src=qr.createDataURL(5,20)
  img.alt='QR'
- button('QR · '+L('印刷','Print'),()=>printHTML('<h1>'+esc(snapshot.title)+'</h1><img width="320" src="'+img.src+'"><p style="overflow-wrap:anywhere">'+esc(url.href)+'</p>'))
+ button('QR · '+L('印刷','Print'), () => {
+  const title = G.title.trim() || snapshot.title
+  const printed = new Date().toLocaleString(G.lang, {
+   year:'numeric', month:'2-digit', day:'2-digit',
+   hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  })
+  const label = rt('印刷日時','Printed','列印時間','Imprimé le','Impreso el')
+  const eventDate = G.date ? '<p>'+L('開催日','Date')+'　'+esc(G.date)+'</p>' : ''
+  printHTML(
+   '<article style="text-align:center;overflow-wrap:anywhere;font-size:14pt">'+
+   '<h1 style="font-size:23pt">'+esc(title)+'</h1>'+eventDate+
+   '<p>'+label+'　'+esc(printed)+'</p>'+
+   '<img width="320" height="320" style="image-rendering:pixelated" src="'+img.src+'" alt="QR">'+
+   '<p style="font-size:9pt">'+esc(url.href)+'</p></article>'
+  )
+ })
  add('h3',rt('公開プレビュー','Publication preview','發布預覽','Aperçu','Vista previa'))
  if(snapshot.categories.length)Results.render(add('div'),snapshot,G.lang)
  else add('p',TABS()[0]+' · 0')
