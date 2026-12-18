@@ -33,9 +33,13 @@ function publicSnapshot(){
   return {title:G.title||L('フェンシング大会','Fencing tournament'),categories}
  }finally{G.cur=saved}
 }
-async function startSharing(){
- const box=document.querySelector('#shareBox')
- if(!box)return
+async function startSharingDetached43(replacement,old){
+ await startSharing(replacement,true);
+ if(old.isConnected)old.replaceWith(replacement);
+}
+async function startSharing(box=document.querySelector('#shareBox'),detached=false){
+ if(!box || (!detached && !box.isConnected) || box.dataset.loading)return
+ box.dataset.loading="1"
  const slot='ftm-publish-'+G.tid
  const snapshot=publicSnapshot()
  const json=JSON.stringify(snapshot)
@@ -43,6 +47,7 @@ async function startSharing(){
  localStorage.setItem(slot,JSON.stringify(state))
  const id=await Results.hash(state.owner)
  const checksum=await Results.hash(json)
+ if(!detached && !box.isConnected)return
  const url=new URL('results.html',location.href)
  url.searchParams.set('lang',G.lang)
  url.hash=id+'.'+state.key
@@ -59,6 +64,7 @@ async function startSharing(){
  }
  function button(label,click){
   const b=add('button',label)
+  b.type='button'
   b.className='btn s'
   b.onclick=click
   return b
@@ -109,7 +115,7 @@ async function startSharing(){
   const buttons=box.querySelectorAll('button')
   buttons.forEach(b=>b.disabled=true)
   feedback.textContent=rt('サーバーに確認中…','Checking server…','正在確認…','Vérification…','Consultando…')
-  publicationFeedback42.delete(slot)
+  publicationFeedback42.set(slot,feedback.textContent)
   try{
    const payload=['publish','finish'].includes(action)?await Results.crypt(json,state.key,true):''
    const res=await fetch(FTM_API+'/'+id,{method:'POST',headers:{Authorization:'Bearer '+state.owner,'Content-Type':'application/json'},body:JSON.stringify({action,revision:state.revision,payload,until:publicationDeadline()}),signal:AbortSignal.timeout(20000)})
@@ -133,7 +139,12 @@ async function startSharing(){
     publicationFeedback42.set(slot,message);
     feedback.textContent=message;
    }
-   if(box.isConnected)render()
+   if(box.isConnected){
+    // Refresh only the sharing panel; keep the surrounding screen and scroll position.
+    const replacement=document.createElement("section");
+    replacement.id="shareBox";
+    await startSharingDetached43(replacement,box);
+   }
   }catch(e){
    feedback.textContent=rt('送信を確認できません','Publication unconfirmed','無法確認發布','Envoi non confirmé','Envío sin confirmar')+' · '+e.message
    publicationFeedback42.set(slot,feedback.textContent)
